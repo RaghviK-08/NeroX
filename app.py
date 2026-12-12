@@ -94,11 +94,10 @@ def init_db() -> None:
                 );
                 """
             )
-            # Seed default admin and citizen accounts if absent
             defaults = [
                 ("ridhima", "1234", "admin", "Ridhima (City Ops Admin)", "All Wards"),
-                ("pritika", "5678", "admin", "Pritika (City Ops Admin)", "All Wards"),
-                ("raghvi", "9012", "admin", "Raghvi (City Ops Admin)", "All Wards"),
+                ("raghvi", "1234", "admin", "Raghvi (City Ops Admin)", "All Wards"),
+                ("pritika", "1234", "admin", "Pritika (City Ops Admin)", "All Wards"),
                 ("citizen", "floodwatch2026", "user", "Meera Nair (Bellandur Resident)", "Bellandur"),
             ]
             for uname, pwd, role, dname, ward in defaults:
@@ -1274,7 +1273,6 @@ class GridPulseSimulation:
             }
 
     def get_user_snapshot(self, user_ward: str = "Bellandur") -> Dict[str, Any]:
-        """Citizen-only view: strictly threat alerts, flood updates/news, and public safety level."""
         with self.lock:
             avg_water = round(sum(d["water_level"] for d in self.drains.values()) / len(self.drains), 1)
             max_water = round(max(d["water_level"] for d in self.drains.values()), 1)
@@ -1502,9 +1500,8 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
         ),
     )
 
-    api_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
+    api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
-        print("GEMINI_ERR: GEMINI_API_KEY missing or empty", flush=True)
         return fallback
 
     prompt = (
@@ -1533,8 +1530,7 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
         parsed.source = "gemini-2.5-flash"
         return parsed
     except Exception as exc:
-        print("GEMINI_ERR:", repr(exc), flush=True)
-        fallback.cascade_forecast = f"[GEMINI_ERR: {exc}] " + fallback.cascade_forecast
+        print("GEMINI_CITY_BRAIN_ERROR:", repr(exc), flush=True)
         return fallback
 
 
