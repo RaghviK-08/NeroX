@@ -136,26 +136,26 @@
     $("loginForm").classList.add("hidden");
   });
 
-  $("fillAdminBtn").addEventListener("click", () => {
+$("fillAdminBtn").addEventListener("click", () => {
     $("tabSignIn").click();
     $("loginUsername").value = "ridhima";
-    $("loginPassword").value = "1234";
-    $("loginForm").requestSubmit();
+    $("loginPassword").value = "";
+    $("loginPassword").focus();
   });
+
   $("fillPritikaBtn").addEventListener("click", () => {
-  $("tabSignIn").click();
-  $("loginUsername").value = "pritika";
-  $("loginPassword").value = "5678";
-  $("loginForm").requestSubmit();
-});
+    $("tabSignIn").click();
+    $("loginUsername").value = "pritika";
+    $("loginPassword").value = "";
+    $("loginPassword").focus();
+  });
 
-$("fillRaghviBtn").addEventListener("click", () => {
-  $("tabSignIn").click();
-  $("loginUsername").value = "raghvi";
-  $("loginPassword").value = "9012";
-  $("loginForm").requestSubmit();
-});
-
+  $("fillRaghviBtn").addEventListener("click", () => {
+    $("tabSignIn").click();
+    $("loginUsername").value = "raghvi";
+    $("loginPassword").value = "";
+    $("loginPassword").focus();
+  });
   $("fillUserBtn").addEventListener("click", () => {
     $("tabSignIn").click();
     $("loginUsername").value = "citizen";
