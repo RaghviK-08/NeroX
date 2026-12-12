@@ -1,9 +1,25 @@
+# Byte-compiled / optimized / DLL files
 __pycache__/
-*.py[cod]
+*.py[codz]
 *$py.class
+
+# SQLite local simulation state
 data/*.db
 data/*.db-wal
 data/*.db-shm
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Environments & OS
+.env
 .venv/
 venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .DS_Store
+tempCodeRunnerFile.py

@@ -1,13 +1,14 @@
-# GridPulse — Local City Brain (Bellandur Low-Lying Ward)
+# NeroX (GridPulse) — Offline Autonomous Microgrid & Storm-Water Brain
 
 **Team AI Bandits (BMSCE):** Raghvi Kachhawa • Ridhima Sheregara • Pritika Mishra  
-**Track 2 • PS 5: A Local City Brain**
+**Track 2 • PS 5: A Local City Brain (Bellandur Low-Lying Ward)**
 
 ## What Is Built & Working
 
 1. **Cross-Utility Edge Reflex & Contract Net Load Bargaining (`app/negotiator.py`)**
-   - Hard electrocution safety cutoff: trips street feeders (`TRIPPED_FLOOD`) at `>= 75%` water or rapid rise.
+   - Hard electrocution safety cutoff: trips street feeders (`0V SAFE CUTOFF`) at `>= 75%` water or rapid rise.
    - Contract Net kW auction: sheds non-critical streetlights (`+18 kW`) during blackouts and staggers sump pump starts (`max 2/substation/tick`) to prevent inrush brownouts.
+   - Rejected baseline comparison: toggle **Naive 70% Threshold Relays** to observe simultaneous pump startup inrush brownouts.
    - Motor stall failover: detects overcurrent stall and shifts `12 kW` tokens to adjacent bypass pumps.
 
 2. **4-Layer "Unkillable Data" Persistence & Recovery (`app/storage.py` + `app/raid.py`)**
@@ -18,7 +19,7 @@
 
 3. **Offline-Ready Ward Ops Dashboard (`static/index.html`, `static/app.js`, `static/styles.css`)**
    - Zero external CDNs (works 100% offline at hackathon venues).
-   - Interactive Bellandur SVG map, Chaos buttons, Multi-Layer Recovery buttons, 3-column live SQLite pipeline, Storm Timeline Scrubber, and **1-Click Guided Judge Demo**.
+   - Interactive Bellandur SVG map, 12-Pump Amps/Voltage/Runtime monitor, Chaos & Recovery controls, 3-column live SQLite pipeline, Storm Rewind Slider, and **1-Click Guided Judge Demo**.
 
 ## Run Locally (1-Click!)
 
