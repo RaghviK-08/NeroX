@@ -94,7 +94,6 @@ def init_db() -> None:
                 );
                 """
             )
-            # Seed default admin and citizen accounts if absent
             defaults = [
                 ("ridhima", "1234", "admin", "Ridhima (City Ops Admin)", "All Wards"),
                 ("pritika", "5678", "admin", "Pritika (City Ops Admin)", "All Wards"),
@@ -1333,11 +1332,16 @@ def on_shutdown() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Routes: Auth, Citizen Portal, Admin Command Center & AI Co-Pilot
+# Routes: Auth, Citizen Portal, Admin Command Center, GPS & AI Co-Pilot
 # ---------------------------------------------------------------------------
 @app.get("/", response_class=HTMLResponse)
 def index() -> FileResponse:
     return FileResponse(str(STATIC_DIR / "index.html"))
+
+
+@app.get("/gps", response_class=HTMLResponse)
+def gps_page() -> FileResponse:
+    return FileResponse(str(STATIC_DIR / "gps.html"))
 
 
 @app.post("/api/auth/login")
@@ -1469,6 +1473,24 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
     rain = float(live_snap["rain_mm_hr"])
     water = float(live_snap["peak_water_pct"])
     seismic_g = float(live_snap["seismic_pga_g"])
+    prompt_lc = req.user_prompt.lower()
+
+    if "forensic" in prompt_lc or "reconstruct" in prompt_lc or "fram" in prompt_lc:
+        forensic_text = (
+            f"Forensic Gap Reconstruction (Step #{live_snap['step_num']}): Local SQLite WAL + underground RCC FRAM capture "
+            f"last-node readings while dry-zone vaults V-ORR/V-HSR hold XOR shards and BMTC bus mule ({live_snap['bmtc_bus_buffer']} buffered, "
+            f"{live_snap['bmtc_bus_deliveries']} delivered) bridges offline windows with SHA-256 continuity checks."
+        )
+    elif "red-team" in prompt_lc or "breaks first" in prompt_lc or "weakness" in prompt_lc:
+        forensic_text = (
+            f"Red-Team Audit Trail: Any blackout gap during {live_snap['system_mode']} is cross-checked via WAL sequence numbers, "
+            "RCC FRAM timestamps, and XOR shard parity before cloud commit."
+        )
+    else:
+        forensic_text = (
+            f"Preserve local events in SQLite WAL + underground RCC heat-resistant FRAM, rebuild missing shards via Dry-Vault XOR + "
+            f"BMTC bus mule ({live_snap['bmtc_bus_buffer']} queued), and verify zero-gap SHA-256."
+        )
 
     fallback = UnifiedCityBrainResponse(
         source="deterministic-fallback",
@@ -1477,11 +1499,11 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
             f"peak drain {water}%, PGA {seismic_g}g. Pumps auto-engage >=55% and street lines cut to 0V >=75%."
         ),
         simulated_triggers=SimulatedTriggers(
-            rain_mm_hr=max(rain, 65.0) if "cloudburst" in req.user_prompt.lower() or "flood" in req.user_prompt.lower() else rain,
-            water_level_pct=max(water, 78.0) if "cloudburst" in req.user_prompt.lower() or "flood" in req.user_prompt.lower() else water,
-            seismic_g=max(seismic_g, 0.24) if "quake" in req.user_prompt.lower() or "seismic" in req.user_prompt.lower() or "5.4" in req.user_prompt.lower() else seismic_g,
-            jam_pump=bool(jammed_count > 0 or "pump" in req.user_prompt.lower()),
-            cut_power=bool(not live_snap["power_grid_online"] or "blackout" in req.user_prompt.lower() or "power" in req.user_prompt.lower()),
+            rain_mm_hr=max(rain, 65.0) if "cloudburst" in prompt_lc or "flood" in prompt_lc else rain,
+            water_level_pct=max(water, 78.0) if "cloudburst" in prompt_lc or "flood" in prompt_lc else water,
+            seismic_g=max(seismic_g, 0.24) if "quake" in prompt_lc or "seismic" in prompt_lc or "5.4" in prompt_lc else seismic_g,
+            jam_pump=bool(jammed_count > 0 or "pump" in prompt_lc),
+            cut_power=bool(not live_snap["power_grid_online"] or "blackout" in prompt_lc or "power" in prompt_lc),
         ),
         city_ops_actions=[
             f"Verify auto-pumping (>=55%) and 0V street cutoff (>=75%); {running_pumps} pumps running, {jammed_count} jammed.",
@@ -1490,9 +1512,7 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
         citizen_advisory=(
             "Avoid flooded roads, underpasses, and downed cables. Dry-zone high-ground hubs V-ORR (924m) and V-HSR (921m) are available if alerts escalate."
         ),
-        forensic_recovery_plan=(
-            "Preserve local events in SQLite WAL + underground RCC heat-resistant FRAM, rebuild missing shards via Dry-Vault XOR + BMTC bus mule, and verify zero-gap SHA-256."
-        ),
+        forensic_recovery_plan=forensic_text,
         red_team_bottleneck=(
             "Adjacent low-elevation drain/substation loss before BMTC bus mule upload increases reliance on XOR shard reconstruction and polymer healing."
         ),
@@ -1501,15 +1521,18 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
         ),
     )
 
-    api_key = os.environ.get("GEMINI_API_KEY")
+    api_key = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
     if not api_key:
+        print("GEMINI_ERR: GEMINI_API_KEY / GOOGLE_API_KEY missing or empty", flush=True)
+        fallback.cascade_forecast = "[GEMINI_ERR: Missing GEMINI_API_KEY env var] " + fallback.cascade_forecast
         return fallback
 
     prompt = (
         f"Operator Request: {req.user_prompt}\n"
         f"Live NeroX Telemetry: {json.dumps(live_snap)}\n\n"
         "Return structured JSON covering: cascade_forecast, simulated_triggers, "
-        "city_ops_actions, citizen_advisory, forensic_recovery_plan, red_team_bottleneck, and red_team_upgrade."
+        "city_ops_actions, citizen_advisory, forensic_recovery_plan, red_team_bottleneck, and red_team_upgrade. "
+        "Make the section directly matching the Operator Request especially detailed and specific to the live telemetry."
     )
 
     try:
@@ -1531,7 +1554,8 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
         parsed.source = "gemini-2.5-flash"
         return parsed
     except Exception as exc:
-        print("GEMINI_CITY_BRAIN_ERROR:", repr(exc), flush=True)
+        print("GEMINI_ERR:", repr(exc), flush=True)
+        fallback.cascade_forecast = f"[GEMINI_ERR: {exc}] " + fallback.cascade_forecast
         return fallback
 
 
