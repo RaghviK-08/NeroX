@@ -1538,7 +1538,7 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
     try:
         client = genai.Client(api_key=api_key)
         res = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             contents=prompt,
             config=types.GenerateContentConfig(
                 system_instruction=(
@@ -1551,7 +1551,7 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
             ),
         )
         parsed = UnifiedCityBrainResponse.model_validate_json(res.text)
-        parsed.source = "gemini-2.5-flash"
+        parsed.source = "gemini-3.5-flash-lite"
         return parsed
     except Exception as exc:
         print("GEMINI_ERR:", repr(exc), flush=True)
