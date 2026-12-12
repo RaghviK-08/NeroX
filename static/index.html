@@ -621,5 +621,75 @@
   </section>
 
   <script src="/static/app.js"></script>
+  <!-- NEROX AI CO-PILOT PANEL -->
+<div id="nerox-ai-box" style="max-width: 1100px; margin: 24px auto; padding: 20px; border-radius: 14px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; font-family: system-ui, sans-serif;">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+    <h3 style="margin: 0; color: #38bdf8;">NeroX AI Co-Pilot • Cascade, Dual-Lens & Forensic Engine</h3>
+    <span id="ai-source-badge" style="font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #1e293b; color: #94a3b8;">Ready</span>
+  </div>
+
+  <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+    <button type="button" onclick="runNeroXAI('Simulate a 65 mm/hr cloudburst in Bellandur plus an M5.4 earthquake and jammed pump')" style="background:#1e293b; color:#e2e8f0; border:1px solid #475569; padding:6px 12px; border-radius:8px; cursor:pointer;">Simulate Cloudburst + Quake</button>
+    <button type="button" onclick="runNeroXAI('Reconstruct blackout telemetry gaps across SQLite WAL, RCC FRAM, XOR shards, and BMTC bus mule')" style="background:#1e293b; color:#e2e8f0; border:1px solid #475569; padding:6px 12px; border-radius:8px; cursor:pointer;">Forensic Data Recovery</button>
+    <button type="button" onclick="runNeroXAI('Red-team our current grid and tell us what breaks first')" style="background:#1e293b; color:#e2e8f0; border:1px solid #475569; padding:6px 12px; border-radius:8px; cursor:pointer;">Red-Team Weaknesses</button>
+  </div>
+
+  <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+    <input id="nerox-ai-input" type="text" placeholder="Ask City Brain AI or describe a disaster scenario..." style="flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #020617; color: #fff;" />
+    <button type="button" onclick="runNeroXAI()" style="background: #0284c7; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer;">Ask AI</button>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+    <div style="background: #1e293b; padding: 14px; border-radius: 10px;">
+      <strong style="color: #fbbf24;">1. Cascade Forecast</strong>
+      <p id="ai-cascade" style="font-size: 13px; color: #cbd5e1; margin-top: 6px;">Click a preset or Ask AI to analyze flood & seismic cascades.</p>
+    </div>
+    <div style="background: #1e293b; padding: 14px; border-radius: 10px;">
+      <strong style="color: #34d399;">2. Ops vs. Citizen Dual-Lens</strong>
+      <p id="ai-ops" style="font-size: 13px; color: #cbd5e1; margin-top: 6px;"><strong>Ops:</strong> Waiting for run...</p>
+      <p id="ai-citizen" style="font-size: 13px; color: #93c5fd; margin-top: 6px;"><strong>Citizen:</strong> Waiting for run...</p>
+    </div>
+    <div style="background: #1e293b; padding: 14px; border-radius: 10px;">
+      <strong style="color: #c084fc;">3. FRAM / XOR / SHA-256 Trail</strong>
+      <p id="ai-forensic" style="font-size: 13px; color: #cbd5e1; margin-top: 6px;">Blackout packet reconstruction steps appear here.</p>
+    </div>
+    <div style="background: #1e293b; padding: 14px; border-radius: 10px;">
+      <strong style="color: #f87171;">4. Red-Team Audit</strong>
+      <p id="ai-redteam" style="font-size: 13px; color: #cbd5e1; margin-top: 6px;">Single point of failure & upgrade recommendation appear here.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+async function runNeroXAI(presetPrompt) {
+  const input = document.getElementById("nerox-ai-input");
+  const badge = document.getElementById("ai-source-badge");
+  const promptText = presetPrompt || input.value.trim() || "Analyze current grid status and risks.";
+  if (presetPrompt) input.value = presetPrompt;
+
+  badge.textContent = "Thinking...";
+  try {
+    const res = await fetch("/api/city-brain", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        user_prompt: promptText,
+        telemetry: { page_text_hint: document.body.innerText.slice(0, 600) }
+      })
+    });
+    const data = await res.json();
+    badge.textContent = "Source: " + data.source;
+    document.getElementById("ai-cascade").textContent = data.cascade_forecast;
+    document.getElementById("ai-ops").innerHTML = "<strong>Ops:</strong> " + data.city_ops_actions.join(" • ");
+    document.getElementById("ai-citizen").innerHTML = "<strong>Citizen:</strong> " + data.citizen_advisory;
+    document.getElementById("ai-forensic").textContent = data.forensic_recovery_plan;
+    document.getElementById("ai-redteam").innerHTML =
+      "<strong>Weakness:</strong> " + data.red_team_bottleneck + "<br><strong>Fix:</strong> " + data.red_team_upgrade;
+  } catch (err) {
+    badge.textContent = "Error";
+    document.getElementById("ai-cascade").textContent = "Could not reach /api/city-brain.";
+  }
+}
+</script>
 </body>
 </html>
