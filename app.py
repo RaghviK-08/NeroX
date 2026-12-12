@@ -94,10 +94,11 @@ def init_db() -> None:
                 );
                 """
             )
+            # Seed default admin and citizen accounts if absent
             defaults = [
                 ("ridhima", "1234", "admin", "Ridhima (City Ops Admin)", "All Wards"),
-                ("raghvi", "1234", "admin", "Raghvi (City Ops Admin)", "All Wards"),
-                ("pritika", "1234", "admin", "Pritika (City Ops Admin)", "All Wards"),
+                ("pritika", "5678", "admin", "Pritika (City Ops Admin)", "All Wards"),
+                ("raghvi", "9012", "admin", "Raghvi (City Ops Admin)", "All Wards"),
                 ("citizen", "floodwatch2026", "user", "Meera Nair (Bellandur Resident)", "Bellandur"),
             ]
             for uname, pwd, role, dname, ward in defaults:
