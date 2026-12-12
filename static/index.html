@@ -3,56 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NeroX • Resilient Flood, Seismic &amp; Self-Healing Mesh Platform</title>
+  <title>NeroX • Autonomous Disaster Resilience &amp; City Brain</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <!-- Toast notification stack -->
   <div id="toastStack" class="toast-stack" aria-live="polite"></div>
 
-  <!-- =========================================================
-       SPLIT-SCREEN AUTHENTICATION PORTAL
-       ========================================================= -->
-  <section id="loginView" class="auth-shell">
-    <div class="auth-backdrop"></div>
-    <div class="auth-split">
-      <!-- Left Hero Showcase -->
-      <div class="auth-hero">
-        <div class="auth-brand">
-          <div class="brand-orb lg">NX</div>
+  <!-- ===================================================================== -->
+  <!-- 1. LOGIN & CITIZEN REGISTRATION PORTAL                                -->
+  <!-- ===================================================================== -->
+  <section id="loginView" class="login-shell">
+    <div class="login-grid">
+      <div class="brand-panel">
+        <div class="brand-header">
+          <div class="logo-badge">NX</div>
           <div>
-            <span class="hero-eyebrow">AUTONOMOUS DISASTER RESILIENCE</span>
+            <div class="eyebrow">AUTONOMOUS DISASTER RESILIENCE</div>
             <h1>NeroX City Brain</h1>
           </div>
         </div>
-        <p class="hero-lead">
-          Next-generation urban flood pumping, seismic alert, and self-healing mesh telemetry engineered for zero data loss even under total grid blackouts.
+        <p class="lead">
+          Next-generation urban flood pumping, seismic alert, and self-healing mesh telemetry
+          engineered for zero data loss even under total grid blackouts.
         </p>
 
-        <div class="feature-pillars">
-          <div class="pillar-card">
-            <span class="pillar-dot cyan"></span>
+        <div class="feature-list">
+          <div class="feat-item">
+            <span class="dot cyan"></span>
             <div>
               <strong>Auto-Pumping &amp; 0V Electrocution Cutoff</strong>
               <p>Pumps engage at &ge;55% water level; street lines cut to 0V at &ge;75% surge.</p>
             </div>
           </div>
-          <div class="pillar-card">
-            <span class="pillar-dot amber"></span>
+          <div class="feat-item">
+            <span class="dot amber"></span>
             <div>
               <strong>Zoned Solar + Hydraulic Flood Power</strong>
               <p>High-elevation nodes run on Solar PV; low-elevation drains harvest hydraulic flood pressure.</p>
             </div>
           </div>
-          <div class="pillar-card">
-            <span class="pillar-dot violet"></span>
+          <div class="feat-item">
+            <span class="dot violet"></span>
             <div>
               <strong>Self-Healing Mesh &amp; Nanomaterial Polymers</strong>
               <p>Dynamic multi-hop RF rerouting with autonomous polymer repair on casing damage.</p>
             </div>
           </div>
-          <div class="pillar-card">
-            <span class="pillar-dot emerald"></span>
+          <div class="feat-item">
+            <span class="dot emerald"></span>
             <div>
               <strong>Underground RCC + Heat-Resistant FRAM</strong>
               <p>Zero-power underground RCC-armored FRAM acts as the last node retaining critical logs.</p>
@@ -61,26 +60,27 @@
         </div>
       </div>
 
-      <!-- Right Auth Form Card -->
       <div class="auth-card">
-        <div class="auth-tabs">
-          <button id="tabSignIn" class="auth-tab active" type="button">Sign In</button>
-          <button id="tabRegister" class="auth-tab" type="button">Register Citizen</button>
+        <div class="tabs">
+          <button id="tabSignIn" class="tab-btn active" type="button">Sign In</button>
+          <button id="tabRegister" class="tab-btn" type="button">Register Citizen</button>
         </div>
 
+        <!-- Sign In Form -->
         <form id="loginForm" class="auth-form">
           <label>
             <span>Username</span>
-            <input id="loginUsername" type="text" placeholder="ridhima, raghvi, pritika, or citizen" required autocomplete="username" />
+            <input id="loginUsername" type="text" placeholder="ridhima, pritika, raghvi, or citizen" required autocomplete="username" />
           </label>
           <label>
             <span>Password</span>
             <input id="loginPassword" type="password" placeholder="Enter password" required autocomplete="current-password" />
           </label>
-          <div id="authError" class="auth-error hidden"></div>
-          <button type="submit" class="btn btn-primary btn-full">Access NeroX Portal</button>
+          <div id="authError" class="error-box hidden"></div>
+          <button type="submit" class="primary-btn">Access NeroX Portal</button>
         </form>
 
+        <!-- Citizen Registration Form -->
         <form id="registerForm" class="auth-form hidden">
           <label>
             <span>Full Name</span>
@@ -103,33 +103,33 @@
             <span>Password</span>
             <input id="regPassword" type="password" placeholder="Min 4 characters" required />
           </label>
-          <div id="regError" class="auth-error hidden"></div>
-          <button type="submit" class="btn btn-emerald btn-full">Create Citizen Alert Account</button>
+          <div id="regError" class="error-box hidden"></div>
+          <button type="submit" class="primary-btn emerald-btn">Create Citizen Alert Account</button>
         </form>
 
         <div class="demo-creds">
-          <div class="demo-title">Instant Role Login (Demo Accounts)</div>
+          <div class="demo-title">Role Quick-Select</div>
           <div class="demo-grid">
-           <button type="button" class="role-card role-admin" id="fillAdminBtn">
-            <span class="role-badge">ADMINISTRATOR</span>
-            <strong>Ridhima • City Ops</strong>
-            <small>Mesh, pumps, FRAM &amp; recovery</small>
-            <code>ridhima / 1234</code>
-          </button>
-          <button type="button" class="role-card role-admin" id="fillPritikaBtn">
-            <span class="role-badge">ADMINISTRATOR</span>
-            <strong>Pritika • City Ops</strong>
-            <small>Mesh, pumps, FRAM &amp; recovery</small>
-            <code>pritika / 5678</code>
-          </button>
-          <button type="button" class="role-card role-admin" id="fillRaghviBtn">
-            <span class="role-badge">ADMINISTRATOR</span>
-            <strong>Raghvi • City Ops</strong>
-            <small>Mesh, pumps, FRAM &amp; recovery</small>
-            <code>raghvi / 9012</code>
-          </button>
+            <button type="button" class="role-card role-admin" id="fillAdminBtn">
+              <span class="role-badge">ADMINISTRATOR</span>
+              <strong>Ridhima • City Ops</strong>
+              <small>Mesh, pumps, FRAM &amp; recovery</small>
+              <code>ridhima</code>
+            </button>
+            <button type="button" class="role-card role-admin" id="fillPritikaBtn">
+              <span class="role-badge">ADMINISTRATOR</span>
+              <strong>Pritika • City Ops</strong>
+              <small>Mesh, pumps, FRAM &amp; recovery</small>
+              <code>pritika</code>
+            </button>
+            <button type="button" class="role-card role-admin" id="fillRaghviBtn">
+              <span class="role-badge">ADMINISTRATOR</span>
+              <strong>Raghvi • City Ops</strong>
+              <small>Mesh, pumps, FRAM &amp; recovery</small>
+              <code>raghvi</code>
+            </button>
             <button type="button" class="role-card role-user" id="fillUserBtn">
-              <span class="role-badge user">CITIZEN / USER</span>
+              <span class="role-badge">CITIZEN / USER</span>
               <strong>Alerts &amp; Flood News</strong>
               <small>Flood warnings, tremors &amp; shelters</small>
               <code>citizen / floodwatch2026</code>
@@ -140,363 +140,276 @@
     </div>
   </section>
 
-  <!-- =========================================================
-       CITIZEN / USER VIEW (ONLY THREAT ALERTS & FLOOD NEWS)
-       ========================================================= -->
-  <section id="userView" class="citizen-shell hidden">
-    <header class="topbar glass-panel">
+  <!-- ===================================================================== -->
+  <!-- 2. CITIZEN / USER PORTAL (Strictly Public Alerts & Flood News)        -->
+  <!-- ===================================================================== -->
+  <section id="userView" class="portal-shell hidden">
+    <header class="topbar">
       <div class="topbar-left">
-        <div class="brand-orb sm">NX</div>
+        <div class="logo-badge sm">NX</div>
         <div>
-          <h2>NeroX Public Watch • Citizen Threat &amp; Flood Portal</h2>
-          <p>Verified water-level rise warnings, earthquake alerts, ward advisories &amp; safe high-ground shelters.</p>
+          <span class="eyebrow">NEROX CITIZEN SAFETY &amp; EARLY WARNING</span>
+          <h2>Bellandur Basin Public Flood &amp; Seismic Portal</h2>
         </div>
       </div>
-      <div class="topbar-actions">
+      <div class="topbar-right">
         <span id="userRiskPill" class="pill pill-normal">STATUS: NORMAL</span>
-        <span id="userIdentityBadge" class="pill pill-muted">Citizen</span>
-        <button id="userLogoutBtn" class="btn btn-ghost" type="button">Switch Role / Logout</button>
+        <span id="userIdentityBadge" class="user-badge">Citizen</span>
+        <button id="userLogoutBtn" class="ghost-btn" type="button">Switch Role / Logout</button>
       </div>
     </header>
 
-    <div id="userCriticalAlertBanner" class="alert-banner hidden"></div>
+    <div id="userCriticalAlertBanner" class="critical-banner hidden"></div>
 
-    <div class="user-metrics-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Basin Rainfall Rate</div>
-        <div id="uRain" class="kpi-val cyan">14 mm/hr</div>
-        <div class="kpi-sub">Live optical rain gauge</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Peak Drain Water Level</div>
-        <div id="uMaxWater" class="kpi-val amber">32%</div>
-        <div class="kpi-sub">Auto-pumps active at 55%+</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Seismic Sensor (PGA)</div>
-        <div id="uSeismic" class="kpi-val violet">0.02g</div>
-        <div class="kpi-sub">Continuous tremor monitoring</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">High-Ground Shelters</div>
-        <div class="kpi-val emerald">2 OPEN</div>
-        <div class="kpi-sub">Dry-zone hubs (V-ORR &amp; V-HSR)</div>
-      </div>
-    </div>
-
-    <div class="user-main-grid">
-      <div class="glass-panel panel">
-        <div class="panel-head">
-          <h3>Active Threat Alerts (Water Rise &amp; Earthquake)</h3>
-          <span class="pill pill-muted" id="uUpdatedAt">Updating...</span>
+    <div class="user-grid">
+      <div class="user-col-main">
+        <div class="card">
+          <div class="card-head">
+            <h3>Active Threat Alerts (Flood &amp; Earthquake)</h3>
+            <span id="uUpdatedAt" class="muted">Live Feed</span>
+          </div>
+          <div id="uAlertsList" class="alerts-stack"></div>
         </div>
-        <div id="uAlertsList" class="feed-stack"></div>
-      </div>
 
-      <div class="glass-panel panel">
-        <div class="panel-head">
-          <h3>Ward Safety Levels &amp; Relief Shelters</h3>
-          <span class="pill pill-cyan">Citizen Advisory</span>
+        <div class="card">
+          <div class="card-head">
+            <h3>Flood Updates &amp; Civic Safety Bulletins</h3>
+            <span class="muted">Verified Municipal Advisories</span>
+          </div>
+          <div id="uNewsList" class="news-stack"></div>
         </div>
-        <div id="uWardList" class="ward-grid"></div>
-        <h4 class="sub-heading">Dry-Zone Safe Shelters (Never Floods)</h4>
-        <div id="uShelterList" class="shelter-stack"></div>
       </div>
-    </div>
 
-    <div class="glass-panel panel">
-      <div class="panel-head">
-        <h3>Official Flood Updates &amp; Emergency News Feed</h3>
-        <span class="pill pill-emerald">Verified Bulletins</span>
+      <div class="user-col-side">
+        <div class="card">
+          <div class="card-head">
+            <h3>Local Weather &amp; Tremor Snapshot</h3>
+          </div>
+          <div class="citizen-metrics">
+            <div class="c-stat">
+              <span>Rainfall Rate</span>
+              <strong id="uRain">14 mm/hr</strong>
+            </div>
+            <div class="c-stat">
+              <span>Peak Basin Water</span>
+              <strong id="uMaxWater">32%</strong>
+            </div>
+            <div class="c-stat">
+              <span>Seismic Activity</span>
+              <strong id="uSeismic">0.02g (Calm)</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Ward Flood Safety Levels</h3>
+          </div>
+          <div id="uWardList" class="ward-stack"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>High-Ground Safe Relief Shelters</h3>
+          </div>
+          <div id="uShelterList" class="shelter-stack"></div>
+        </div>
       </div>
-      <div id="uNewsList" class="news-grid"></div>
     </div>
   </section>
 
-  <!-- =========================================================
-       ADMINISTRATOR VIEW (SIDEBAR SHELL + INTERACTIVE COMMAND CENTER)
-       ========================================================= -->
+  <!-- ===================================================================== -->
+  <!-- 3. ADMINISTRATOR COMMAND CENTER (Sidebar + Clean Tabbed Workspace)     -->
+  <!-- ===================================================================== -->
   <section id="adminView" class="admin-layout hidden">
     <!-- Left Navigation Sidebar -->
-    <aside class="sidebar glass-panel">
+    <aside class="sidebar">
       <div class="sidebar-brand">
-        <div class="brand-orb sm">NX</div>
+        <div class="logo-badge sm">NX</div>
         <div>
-          <strong>NeroX</strong>
-          <span>City Brain v2.0</span>
+          <div class="eyebrow">CITY OPS</div>
+          <strong>NeroX Brain</strong>
         </div>
       </div>
 
-      <nav class="side-nav" id="adminNav">
+      <nav class="sidebar-nav" id="adminNav">
         <button class="nav-item active" data-tab="overview" type="button">
-          <span class="nav-dot"></span> Overview &amp; Map
-        </button>
-        <button class="nav-item" data-tab="mesh" type="button">
-          <span class="nav-dot"></span> Mesh &amp; Power Zones
+          <span class="nav-dot cyan"></span>
+          <span>Live Grid &amp; Mesh</span>
         </button>
         <button class="nav-item" data-tab="pumps" type="button">
-          <span class="nav-dot"></span> Pumps &amp; Drainage
+          <span class="nav-dot emerald"></span>
+          <span>Auto-Pumps &amp; Power</span>
         </button>
         <button class="nav-item" data-tab="recovery" type="button">
-          <span class="nav-dot"></span> Recovery &amp; Polymers
+          <span class="nav-dot violet"></span>
+          <span>Recovery &amp; FRAM</span>
         </button>
-        <button class="nav-item" data-tab="resilience" type="button">
-          <span class="nav-dot"></span> FRAM, Vaults &amp; Cloud
+        <button class="nav-item" data-tab="ledger" type="button">
+          <span class="nav-dot amber"></span>
+          <span>Zero-Loss Data Vaults</span>
         </button>
-        <button class="nav-item" data-tab="alerts" type="button">
-          <span class="nav-dot"></span> Alert Dispatch
+        <button class="nav-item" data-tab="broadcast" type="button">
+          <span class="nav-dot crimson"></span>
+          <span>Citizen Broadcast</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
-        <div class="side-stat">
-          <span>Active Operator</span>
-          <strong id="adminIdentityBadge">Admin</strong>
+        <div class="sidebar-status">
+          <span class="muted">SCADA Link</span>
+          <strong id="scadaSideText">NORMAL</strong>
         </div>
-        <div class="side-stat">
-          <span>SCADA Link</span>
-          <strong id="scadaSideText" class="cyan">NORMAL</strong>
-        </div>
-        <button id="adminLogoutBtn" class="btn btn-ghost btn-full" type="button">Switch Role / Logout</button>
+        <button id="copyJudgeLinkBtn" class="ghost-btn full-w" type="button">Copy Judge Demo URL</button>
+        <button id="adminLogoutBtn" class="ghost-btn full-w" type="button">Logout</button>
       </div>
     </aside>
 
     <!-- Main Admin Workspace -->
-    <main class="admin-main">
-      <!-- Sticky Command Header -->
-      <header class="topbar glass-panel sticky-bar">
+    <div class="admin-main">
+      <!-- Top Command Header -->
+      <header class="admin-topbar">
         <div class="topbar-left">
           <div>
-            <h2>NeroX • Bellandur Flood &amp; Power City Brain</h2>
-            <p>Self-healing mesh, high-elevation solar &amp; low-elevation hydraulic power, nanomaterial polymers &amp; underground RCC FRAM.</p>
+            <span class="eyebrow">BELLANDUR FLOOD • SEISMIC • SELF-HEALING MESH</span>
+            <h2>Autonomous Disaster Resilience Command</h2>
           </div>
         </div>
-        <div class="topbar-actions wrap">
+        <div class="topbar-right">
           <span id="sysModePill" class="pill pill-emerald">NORMAL</span>
-          <span id="scadaPill" class="pill pill-dark">SCADA: NORMAL</span>
-          <span id="stepPill" class="pill pill-dark">STEP #1</span>
-          <button id="toggleAutoBtn" class="btn btn-cyan" type="button">Pause Auto-Sim</button>
-          <button id="nextStepBtn" class="btn btn-dark" type="button">Next Step (+15s)</button>
-          <button id="judgeDemoBtn" class="btn btn-violet" type="button">Run 1-Click Demo</button>
-          <button id="copyJudgeLinkBtn" class="btn btn-dark" type="button">Copy Judge Link</button>
-          <button id="resetBtn" class="btn btn-dark" type="button">Reset</button>
+          <span id="scadaPill" class="pill pill-cyan">SCADA: NORMAL</span>
+          <span id="stepPill" class="pill pill-muted">STEP #1</span>
+          <span id="adminIdentityBadge" class="user-badge">Admin</span>
         </div>
       </header>
 
-      <!-- Live Event Banner -->
-      <div id="whatHappenedBanner" class="event-banner glass-panel">
-        <span class="event-tag">LIVE EVENT:</span>
+      <!-- Quick Scenario & Resilience Toolbar -->
+      <div class="control-strip">
+        <div class="strip-group">
+          <span class="strip-label">Simulate:</span>
+          <button class="act-btn warn" data-action="cut_power_internet" type="button">Cut Power &amp; Net</button>
+          <button class="act-btn danger" data-action="heavy_flood_surge" type="button">Flood Surge (75%+)</button>
+          <button class="act-btn warn" data-action="jam_pump" type="button">Jam Pump</button>
+          <button class="act-btn danger" data-action="kill_s02" type="button">Destroy S02</button>
+          <button class="act-btn violet" data-action="earthquake" type="button">Quake M5.4</button>
+          <button class="act-btn danger" data-action="wipe_all" type="button">Total Wipeout</button>
+        </div>
+        <div class="strip-group">
+          <button id="judgeDemoBtn" class="act-btn highlight" type="button">1-Click Demo</button>
+          <button class="act-btn emerald" data-action="restore_all" type="button">Restore &amp; Recover</button>
+          <button id="toggleAutoBtn" class="act-btn subtle" type="button">Pause Auto-Sim</button>
+          <button id="nextStepBtn" class="act-btn subtle" type="button">+1 Step</button>
+          <button id="resetBtn" class="act-btn subtle" type="button">Reset</button>
+        </div>
+      </div>
+
+      <!-- Live System Banner -->
+      <div class="status-banner">
+        <strong>System Telemetry:</strong>
         <span id="whatHappenedText">Initializing telemetry...</span>
       </div>
 
-      <!-- Primary 6 KPIs (Always Visible) -->
-      <div class="kpi-grid-6">
+      <!-- Compact 6-KPI Summary Strip -->
+      <section class="kpi-row">
         <div class="kpi-card">
-          <div class="kpi-label">Electrocutions Stopped</div>
-          <div id="kElectrocutions" class="kpi-val crimson">0</div>
-          <div class="kpi-sub">Street wires cut at 75% flood</div>
+          <span class="kpi-label">Electrocutions Stopped</span>
+          <strong id="kElectrocutions" class="kpi-val cyan">0</strong>
+          <small>0V line cutoff at &ge;75% flood</small>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Power Freed (Streetlights)</div>
-          <div id="kPowerFreed" class="kpi-val amber">0 kW</div>
-          <div class="kpi-sub">Redirected to water pumps</div>
+          <span class="kpi-label">Power Redirected</span>
+          <strong id="kPowerFreed" class="kpi-val emerald">0 kW</strong>
+          <small>Solar + Hydraulic + Streetlights</small>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Jammed Pump Switches</div>
-          <div id="kJammed" class="kpi-val cyan">0</div>
-          <div class="kpi-sub">Auto-shifted to bypass pump</div>
+          <span class="kpi-label">Mesh Reroutes</span>
+          <strong id="rMeshReroutes" class="kpi-val violet">0</strong>
+          <small>Self-healing RF bypass links</small>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Saved Locally (Waiting)</div>
-          <div id="kSavedWaiting" class="kpi-val amber">0</div>
-          <div class="kpi-sub">Safe in SQLite WAL + FRAM</div>
+          <span class="kpi-label">Polymer Self-Heals</span>
+          <strong id="rPolymerHealing" class="kpi-val amber">0 active</strong>
+          <small>Autonomous structural repair</small>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Rebuilt from Dead Nodes</div>
-          <div id="kRebuilt" class="kpi-val violet">0</div>
-          <div class="kpi-sub">Solved via Dry-Vault XOR math</div>
+          <span class="kpi-label">Underground RCC FRAM</span>
+          <strong id="rFramStatus" class="kpi-val cyan">24/24 OK</strong>
+          <small>Zero-power heat-shielded memory</small>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Verified in City Cloud</div>
-          <div id="kVerified" class="kpi-val emerald">12</div>
-          <div class="kpi-sub">Zero-gap SHA-256 reclaimed</div>
+          <span class="kpi-label">Verified in Cloud</span>
+          <strong id="kVerified" class="kpi-val emerald">12</strong>
+          <small><span id="kSavedWaiting">0</span> buffered • <span id="kRebuilt">0</span> rebuilt</small>
         </div>
-      </div>
+      </section>
 
-      <!-- Secondary Hardware Strip -->
-      <div class="resilience-strip glass-panel">
-        <div class="res-item">
-          <span class="res-k">Self-Healing Mesh Reroutes</span>
-          <strong id="rMeshReroutes" class="cyan">0</strong>
-        </div>
-        <div class="res-item">
-          <span class="res-k">Nanomaterial Auto-Healing</span>
-          <strong id="rPolymerHealing" class="violet">0 active / 0 healed</strong>
-        </div>
-        <div class="res-item">
-          <span class="res-k">High-Elev Solar Harvest</span>
-          <strong id="rSolarKwh" class="amber">18.6 kWh</strong>
-        </div>
-        <div class="res-item">
-          <span class="res-k">Low-Elev Hydraulic Pressure</span>
-          <strong id="rHydraulicKwh" class="cyan">4.2 kWh</strong>
-        </div>
-        <div class="res-item">
-          <span class="res-k">Underground RCC FRAM</span>
-          <strong id="rFramStatus" class="emerald">24/24 OK</strong>
-        </div>
-        <div class="res-item">
-          <span class="res-k">Recovered Nodes</span>
-          <strong id="rRecoveredCount" class="emerald">0</strong>
-        </div>
-      </div>
-
-      <!-- TAB 1: OVERVIEW & MAP -->
+      <!-- ================================================================= -->
+      <!-- TAB 1: LIVE GRID, SELF-HEALING MESH & TELEMETRY TRENDS            -->
+      <!-- ================================================================= -->
       <div class="tab-pane active" data-pane="overview">
-        <div class="command-grid">
-          <div class="glass-panel panel map-panel">
-            <div class="panel-head">
-              <div>
-                <h3>Live Ward Topology Map (Click Any Node to Inspect)</h3>
-                <p class="panel-sub">
-                  Dry-Zone Vaults &amp; Solar Nodes sit on high ground. Low-elevation drains run hydraulic flood turbines + self-healing mesh + underground RCC FRAM.
-                </p>
-              </div>
-              <div id="rainInflowText" class="map-meta">Rain: 14 mm/hr | Inflow: 24.5 kL/min</div>
+        <div class="grid-overview">
+          <div class="card">
+            <div class="card-head">
+              <h3>Bellandur Basin Self-Healing Mesh &amp; Elevation Topology</h3>
+              <span id="rainInflowText" class="muted">Rain: 14 mm/hr | Inflow: 24.5 kL/min</span>
             </div>
-
-            <div class="svg-wrap">
-              <svg id="wardMapSvg" viewBox="0 0 900 410" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="map-wrap">
+              <svg id="wardMapSvg" viewBox="0 0 900 325" class="ward-svg" role="img" aria-label="NeroX Ward Topology"></svg>
               <div id="nodeTooltip" class="node-tooltip hidden"></div>
             </div>
-
             <div class="map-legend">
-              <span><i class="dot dot-cyan"></i> Normal (&lt;55%)</span>
-              <span><i class="dot dot-amber"></i> High Water (55–74% Pump ON)</span>
-              <span><i class="dot dot-crimson"></i> Flooded (&ge;75% 0V Cutoff)</span>
-              <span><i class="dot dot-emerald"></i> Sump Pump Active</span>
-              <span><i class="dot dot-violet"></i> Mesh Reroute / Dry Vault</span>
-              <span><i class="dot dot-pink"></i> Polymer Auto-Healing</span>
-              <span><i class="dot dot-slate"></i> Dead (RCC FRAM Last Node)</span>
+              <span><i class="lg-dot violet"></i>Dry-Zone Vaults (920m+)</span>
+              <span><i class="lg-dot amber"></i>High-Elevation Solar</span>
+              <span><i class="lg-dot cyan"></i>Low-Elevation Hydraulic + Drain</span>
+              <span><i class="lg-dot emerald"></i>Auto-Pump Active (&ge;55%)</span>
+              <span><i class="lg-dot pink"></i>Self-Healing Mesh / Polymer</span>
             </div>
           </div>
 
-          <div class="side-stack">
-            <div class="glass-panel panel">
-              <div class="panel-head">
-                <h3>Step 1: Inject Disasters</h3>
+          <div class="card">
+            <div class="card-head">
+              <h3>Live Basin Telemetry Trend (Water Level vs. Rainfall vs. Hydraulic/Solar kW)</h3>
+              <div class="chart-legend">
+                <span class="cyan">&#9632; Avg Water %</span>
+                <span class="amber">&#9632; Rain mm/hr</span>
+                <span class="emerald">&#9632; Hyd+Solar kW</span>
               </div>
-              <div class="action-grid-2">
-                <button class="act-btn act-amber" data-action="cut_power_internet" type="button">
-                  <strong>1. Cut Power &amp; Internet</strong>
-                  <span>Solar + Hydraulic + Mesh take over</span>
-                </button>
-                <button class="act-btn act-amber" data-action="heavy_flood_surge" type="button">
-                  <strong>2. Heavy Flood Surge (75%)</strong>
-                  <span>0V wire cutoff + auto-pumps + alert</span>
-                </button>
-                <button class="act-btn act-gold" data-action="jam_pump" type="button">
-                  <strong>3. Jam a Water Pump</strong>
-                  <span>Auto-switches to backup partner</span>
-                </button>
-                <button class="act-btn act-red" data-action="kill_s02" type="button">
-                  <strong>4. Kill S02 + 6 Drains</strong>
-                  <span>Mesh reroute + Polymer heal + XOR</span>
-                </button>
-                <button class="act-btn act-crimson" data-action="wipe_all" type="button">
-                  <strong>5. Wipe Out ALL Nodes</strong>
-                  <span>RCC FRAM collects last-node logs</span>
-                </button>
-                <button class="act-btn act-violet" data-action="earthquake" type="button">
-                  <strong>6. Earthquake (M5.4)</strong>
-                  <span>Seismic alert + Polymer auto-heal</span>
-                </button>
-              </div>
-              <button class="act-btn act-outline full-w" data-action="compare_naive" type="button">
-                <strong>Compare Old System: Naive 70% Relays (Transformer Brownout)</strong>
-              </button>
             </div>
-
-            <div class="glass-panel panel">
-              <div class="panel-head">
-                <h3>Step 2: Reclaim Data &amp; Recover</h3>
-              </div>
-              <div class="action-grid-2">
-                <button class="act-btn act-violet" data-action="rebuild_math" type="button">
-                  <strong>A. Outside XOR Math</strong>
-                  <span>Solve RAID shards at dry vaults</span>
-                </button>
-                <button class="act-btn act-cyan" data-action="deliver_bmtc_bus" type="button">
-                  <strong>B. BMTC Bus Mule</strong>
-                  <span>Upload trapped blackout bundles</span>
-                </button>
-                <button class="act-btn act-cyan" data-action="scan_drone" type="button">
-                  <strong>C. Drone FRAM Scan</strong>
-                  <span>Read zero-power underground RCC chips</span>
-                </button>
-                <button class="act-btn act-cyan" data-action="fill_physics" type="button">
-                  <strong>D. Physics Fill</strong>
-                  <span>Interpolate crushed intervals</span>
-                </button>
-              </div>
-              <button class="act-btn act-emerald full-w" data-action="restore_all" type="button">
-                <strong>E. Restore Grid &amp; Enter Recovery Stage (Track Recovery Times)</strong>
-              </button>
-            </div>
+            <svg id="telemetryChartSvg" viewBox="0 0 900 150" class="trend-svg" role="img" aria-label="Telemetry Trend Chart"></svg>
           </div>
-        </div>
-
-        <!-- Live Telemetry Trend Chart -->
-        <div class="glass-panel panel">
-          <div class="panel-head">
-            <div>
-              <h3>Live Basin Telemetry Trend (Water Level %, Rain mm/hr &amp; Hydraulic kW)</h3>
-              <p class="panel-sub">Real-time rolling history across the last 24 simulation ticks.</p>
-            </div>
-            <div class="chart-legend">
-              <span class="cyan">&#9632; Avg Water %</span>
-              <span class="amber">&#9632; Rain mm/hr</span>
-              <span class="emerald">&#9632; Hydraulic + Solar kW</span>
-            </div>
-          </div>
-          <svg id="telemetryChartSvg" viewBox="0 0 900 150" class="chart-svg"></svg>
         </div>
       </div>
 
-      <!-- TAB 2: MESH & POWER ZONES -->
-      <div class="tab-pane" data-pane="mesh">
-        <div class="glass-panel panel">
-          <div class="panel-head">
-            <h3>Power Zones • Dry-Zone Vaults, High-Elevation Solar Nodes &amp; 4 Substations</h3>
-            <span class="pill pill-cyan">Hybrid Solar + Hydraulic + Grid</span>
-          </div>
-          <div id="powerZonesGrid" class="substations-grid"></div>
-        </div>
-      </div>
-
-      <!-- TAB 3: PUMPS & DRAINAGE -->
+      <!-- ================================================================= -->
+      <!-- TAB 2: AUTO-PUMPS & ZONED SOLAR / HYDRAULIC POWER                 -->
+      <!-- ================================================================= -->
       <div class="tab-pane" data-pane="pumps">
-        <div class="glass-panel panel">
-          <div class="panel-head">
-            <div>
-              <h3>12 Sump Pumps • Automated Water Drainage, Motor Current (Amps) &amp; Backup Switching</h3>
-              <p class="panel-sub">Pumps engage automatically when water rises &ge;55% safety level; street wires cut to 0V at &ge;75%.</p>
-            </div>
-            <span id="pumpSummaryBadge" class="pill pill-emerald">0 Running • 0 Jammed</span>
+        <div class="card">
+          <div class="card-head">
+            <h3>Zoned Power Architecture (High-Elevation Solar + Low-Elevation Hydraulic + Dry Vaults)</h3>
+            <span class="muted">Solar: <strong id="rSolarKwh">18.6 kWh</strong> • Hydraulic: <strong id="rHydraulicKwh">4.2 kWh</strong></span>
           </div>
-          <div class="table-scroll">
+          <div id="powerZonesGrid" class="substation-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Automated Sump Pumps (Auto-Engages &ge;55% Water) &amp; 0V Street Safety</h3>
+            <span id="pumpSummaryBadge" class="pill pill-cyan">0 Running • <span id="kJammed">0</span> Jammed</span>
+          </div>
+          <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>PUMP</th>
-                  <th>DRAIN</th>
-                  <th>WATER LEVEL</th>
-                  <th>STREET WIRE</th>
-                  <th>POWER SOURCE</th>
-                  <th>MOTOR CURRENT</th>
-                  <th>RUNTIME</th>
-                  <th>BACKUP PARTNER</th>
-                  <th>STATUS / DECISION</th>
+                  <th>Pump</th>
+                  <th>Drain</th>
+                  <th>Water</th>
+                  <th>Street Line</th>
+                  <th>Power Source</th>
+                  <th>Motor Amps</th>
+                  <th>Runtime</th>
+                  <th>Backup</th>
+                  <th>Decision</th>
                 </tr>
               </thead>
               <tbody id="pumpsTableBody"></tbody>
@@ -505,34 +418,34 @@
         </div>
       </div>
 
-      <!-- TAB 4: RECOVERY & POLYMERS -->
+      <!-- ================================================================= -->
+      <!-- TAB 3: RECOVERY TIME TRACKER, NANOMATERIAL POLYMERS & RCC FRAM    -->
+      <!-- ================================================================= -->
       <div class="tab-pane" data-pane="recovery">
-        <div class="glass-panel panel">
-          <div class="panel-head">
-            <div>
-              <h3>Recovery Stage Tracker • Per-Node Status, Polymer Auto-Healing &amp; Recovery Time</h3>
-              <p class="panel-sub">Maintains each node's status, nanomaterial/polymer healing %, RCC FRAM integrity, and exact time taken to recover.</p>
-            </div>
-            <div class="filter-group">
+        <div class="card">
+          <div class="card-head">
+            <h3>Per-Node Recovery Time, Nanomaterial Polymer Healing &amp; RCC FRAM Audit</h3>
+            <div class="head-controls">
+              <span class="pill pill-emerald">Recovered Nodes: <strong id="rRecoveredCount">0</strong></span>
               <select id="recoveryFilter" class="compact-select">
-                <option value="ALL">All 32 Nodes</option>
-                <option value="AFFECTED">Damaged / Recovering / Recovered</option>
-                <option value="HIGH_DRY">Dry Vaults &amp; High Solar</option>
+                <option value="ALL">All 28 Nodes</option>
+                <option value="AFFECTED">Affected / Recovering Only</option>
+                <option value="HIGH_DRY">High-Elevation &amp; Dry Vaults</option>
               </select>
             </div>
           </div>
-          <div class="table-scroll">
+          <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>NODE</th>
-                  <th>ZONE / ELEV</th>
-                  <th>POWER SOURCE</th>
-                  <th>NANOMATERIAL POLYMER</th>
+                  <th>Node</th>
+                  <th>Zone &amp; Elev</th>
+                  <th>Power Source</th>
+                  <th>Polymer Self-Heal</th>
                   <th>RCC FRAM</th>
-                  <th>RECOVERY PROGRESS</th>
-                  <th>TIME TO RECOVER</th>
-                  <th>STATUS</th>
+                  <th>Recovery Progress</th>
+                  <th>Recovery Time</th>
+                  <th>State</th>
                 </tr>
               </thead>
               <tbody id="recoveryTableBody"></tbody>
@@ -541,163 +454,86 @@
         </div>
       </div>
 
-      <!-- TAB 5: FRAM, VAULTS & CLOUD -->
-      <div class="tab-pane" data-pane="resilience">
-        <div class="resilience-3col">
-          <div class="glass-panel panel">
-            <div class="panel-head">
-              <h3>1. Local Device Flash &amp; RCC FRAM</h3>
+      <!-- ================================================================= -->
+      <!-- TAB 4: ZERO-LOSS DATA VAULTS (FRAM, XOR MAYDAY, BMTC BUS, CLOUD)    -->
+      <!-- ================================================================= -->
+      <div class="tab-pane" data-pane="ledger">
+        <div class="control-strip subtle-strip">
+          <span class="strip-label">Data Recovery Tools:</span>
+          <button class="act-btn violet" data-action="rebuild_math" type="button">Solve XOR Vault Math</button>
+          <button class="act-btn emerald" data-action="deliver_bmtc_bus" type="button">BMTC Bus Data Upload</button>
+          <button class="act-btn cyan" data-action="scan_drone" type="button">Drone Scan RCC FRAM</button>
+          <button class="act-btn subtle" data-action="fill_physics" type="button">Physics Gap Fill</button>
+        </div>
+
+        <div class="three-col">
+          <div class="card">
+            <div class="card-head">
+              <h3>1. Edge RCC FRAM &amp; Local Flash</h3>
             </div>
-            <p class="panel-sub">SQLite WAL + underground RCC heat-resistant FRAM chip (last node collecting data).</p>
-            <div class="badge-row" id="col1Badges"></div>
-            <div id="localLogsList" class="log-stack"></div>
+            <div id="col1Badges" class="badge-row"></div>
+            <div id="localLogsList" class="log-feed"></div>
           </div>
 
-          <div class="glass-panel panel">
-            <div class="panel-head">
-              <h3>2. Outside Backup (Dry Vaults &amp; Bus)</h3>
+          <div class="card">
+            <div class="card-head">
+              <h3>2. Dry Vaults &amp; BMTC Bus Mule</h3>
             </div>
-            <p class="panel-sub">XOR RAID shards sent 2–5 km to dry-zone vaults + self-healing mesh + BMTC bus data mule.</p>
-            <div class="badge-row" id="col2Badges"></div>
-            <div id="vaultLogsList" class="log-stack"></div>
+            <div id="col2Badges" class="badge-row"></div>
+            <div id="vaultLogsList" class="log-feed"></div>
           </div>
 
-          <div class="glass-panel panel">
-            <div class="panel-head">
-              <h3>3. City Cloud Dashboard (Reclaimed Truth)</h3>
+          <div class="card">
+            <div class="card-head">
+              <h3>3. Reclaimed City Cloud</h3>
             </div>
-            <p class="panel-sub">Freezes during blackout, then fills back from all 4 layers with verified SHA-256 zero-gap check.</p>
             <div id="cloudBlindBanner" class="cloud-blind hidden"></div>
-            <div id="cloudLogsList" class="log-stack"></div>
+            <div id="cloudLogsList" class="log-feed"></div>
           </div>
         </div>
       </div>
 
-      <!-- TAB 6: CITIZEN ALERT DISPATCH -->
-      <div class="tab-pane" data-pane="alerts">
-        <div class="user-main-grid">
-          <div class="glass-panel panel">
-            <div class="panel-head">
-              <h3>Dispatch Official Flood / Earthquake Alert to Citizens</h3>
-              <span class="pill pill-amber">Pushes to User Portal</span>
+      <!-- ================================================================= -->
+      <!-- TAB 5: CITIZEN BROADCAST & PUBLIC ALERT FEED                      -->
+      <!-- ================================================================= -->
+      <div class="tab-pane" data-pane="broadcast">
+        <div class="two-col-even">
+          <div class="card">
+            <div class="card-head">
+              <h3>Publish Public Alert to Citizen Portal</h3>
+              <span class="muted">Instant Push to Citizens</span>
             </div>
             <form id="broadcastForm" class="broadcast-form">
               <div class="form-row-2">
-                <label>
-                  <span>Severity</span>
-                  <select id="bcSeverity">
-                    <option value="ADVISORY">ADVISORY</option>
-                    <option value="HIGH">HIGH WARNING</option>
-                    <option value="CRITICAL">CRITICAL EMERGENCY</option>
-                  </select>
-                </label>
-                <label>
-                  <span>Target Ward</span>
-                  <input id="bcWard" type="text" value="Bellandur Bowl" required />
-                </label>
+                <select id="bcSeverity">
+                  <option value="ADVISORY">ADVISORY</option>
+                  <option value="HIGH">HIGH WARNING</option>
+                  <option value="CRITICAL">CRITICAL EMERGENCY</option>
+                </select>
+                <input id="bcWard" type="text" value="Bellandur &amp; Ecospace" placeholder="Target Ward" required />
               </div>
-              <label>
-                <span>Alert Headline</span>
-                <input id="bcTitle" type="text" placeholder="e.g., Bellandur Lake Sluice Gates Opened" required />
-              </label>
-              <label>
-                <span>Public Guidance Message</span>
-                <textarea id="bcMessage" rows="3" placeholder="Clear instructions for citizens..." required></textarea>
-              </label>
-              <button class="btn btn-primary" type="submit">Broadcast to Citizen Feed</button>
+              <input id="bcTitle" type="text" placeholder="Alert headline (e.g., Underpass Flood Closure)" required />
+              <textarea id="bcMessage" rows="3" placeholder="Safety instructions for residents..." required></textarea>
+              <button type="submit" class="primary-btn">Broadcast to Citizen Feed</button>
             </form>
           </div>
 
-          <div class="glass-panel panel">
-            <div class="panel-head">
-              <h3>Active Citizen Threat Alerts (Live Feed)</h3>
-              <span class="pill pill-muted">Water &amp; Seismic</span>
+          <div class="card">
+            <div class="card-head">
+              <h3>Live Citizen Feed Preview</h3>
+              <span class="muted">Visible to Registered Citizens</span>
             </div>
-            <div id="adminAlertsPreview" class="feed-stack"></div>
+            <div id="adminAlertsPreview" class="alerts-stack"></div>
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- NEROX AI CO-PILOT PANEL (ADMIN VIEW ONLY) -->
-      <div id="nerox-ai-box" style="max-width: 1100px; margin: 24px auto; padding: 20px; border-radius: 14px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; font-family: system-ui, sans-serif;">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
-          <h3 style="margin: 0; color: #38bdf8;">NeroX AI Co-Pilot • Cascade, Dual-Lens &amp; Forensic Engine</h3>
-          <span id="ai-source-badge" style="font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #1e293b; color: #94a3b8;">Ready</span>
-        </div>
-
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-          <button type="button" onclick="runNeroXAI('Simulate a 65 mm/hr cloudburst in Bellandur plus an M5.4 earthquake and jammed pump')" style="background:#1e293b; color:#e2e8f0; border:1px solid #475569; padding:6px 12px; border-radius:8px; cursor:pointer;">Simulate Cloudburst + Quake</button>
-          <button type="button" onclick="runNeroXAI('Reconstruct blackout telemetry gaps across SQLite WAL, RCC FRAM, XOR shards, and BMTC bus mule')" style="background:#1e293b; color:#e2e8f0; border:1px solid #475569; padding:6px 12px; border-radius:8px; cursor:pointer;">Forensic Data Recovery</button>
-          <button type="button" onclick="runNeroXAI('Red-team our current grid and tell us what breaks first')" style="background:#1e293b; color:#e2e8f0; border:1px solid #475569; padding:6px 12px; border-radius:8px; cursor:pointer;">Red-Team Weaknesses</button>
-        </div>
-
-        <div style="display: flex; gap: 8px; margin-bottom: 16px;">
-          <input id="nerox-ai-input" type="text" placeholder="Ask City Brain AI or describe a disaster scenario..." style="flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #020617; color: #fff;" />
-          <button type="button" onclick="runNeroXAI()" style="background: #0284c7; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer;">Ask AI</button>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
-          <div style="background: #1e293b; padding: 14px; border-radius: 10px;">
-            <strong style="color: #fbbf24;">1. Cascade Forecast</strong>
-            <p id="ai-cascade" style="font-size: 13px; color: #cbd5e1; margin-top: 6px;">Click a preset or Ask AI to analyze flood &amp; seismic cascades.</p>
-          </div>
-          <div style="background: #1e293b; padding: 14px; border-radius: 10px;">
-            <strong style="color: #34d399;">2. Ops vs. Citizen Dual-Lens</strong>
-            <p id="ai-ops" style="font-size: 13px; color: #cbd5e1; margin-top: 6px;"><strong>Ops:</strong> Waiting for run...</p>
-            <p id="ai-citizen" style="font-size: 13px; color: #93c5fd; margin-top: 6px;"><strong>Citizen:</strong> Waiting for run...</p>
-          </div>
-          <div style="background: #1e293b; padding: 14px; border-radius: 10px;">
-            <strong style="color: #c084fc;">3. FRAM / XOR / SHA-256 Trail</strong>
-            <p id="ai-forensic" style="font-size: 13px; color: #cbd5e1; margin-top: 6px;">Blackout packet reconstruction steps appear here.</p>
-          </div>
-          <div style="background: #1e293b; padding: 14px; border-radius: 10px;">
-            <strong style="color: #f87171;">4. Red-Team Audit</strong>
-            <p id="ai-redteam" style="font-size: 13px; color: #cbd5e1; margin-top: 6px;">Single point of failure &amp; upgrade recommendation appear here.</p>
-          </div>
-        </div>
-      </div>
-
-      <script>
-      async function runNeroXAI(presetPrompt) {
-        const input = document.getElementById("nerox-ai-input");
-        const badge = document.getElementById("ai-source-badge");
-        const promptText = presetPrompt || input.value.trim() || "Analyze current grid status and risks.";
-        if (presetPrompt) input.value = presetPrompt;
-
-        badge.textContent = "Thinking...";
-        try {
-          const res = await fetch("/api/city-brain", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              user_prompt: promptText,
-              telemetry: { page_text_hint: document.body.innerText.slice(0, 600) }
-            })
-          });
-          const data = await res.json();
-          badge.textContent = "Source: " + data.source;
-          document.getElementById("ai-cascade").textContent = data.cascade_forecast;
-          document.getElementById("ai-ops").innerHTML = "<strong>Ops:</strong> " + data.city_ops_actions.join(" • ");
-          document.getElementById("ai-citizen").innerHTML = "<strong>Citizen:</strong> " + data.citizen_advisory;
-          document.getElementById("ai-forensic").textContent = data.forensic_recovery_plan;
-          document.getElementById("ai-redteam").innerHTML =
-            "<strong>Weakness:</strong> " + data.red_team_bottleneck + "<br><strong>Fix:</strong> " + data.red_team_upgrade;
-        } catch (err) {
-          badge.textContent = "Error";
-          document.getElementById("ai-cascade").textContent = "Could not reach /api/city-brain.";
-        }
-      }
-      </script>
-    </main>
-
-    <!-- Slide-Over Node Inspector Drawer -->
-    <aside id="nodeDrawer" class="node-drawer glass-panel hidden">
+    <!-- Slide-out Node Inspector Drawer (Opens when clicking any node on SVG map) -->
+    <aside id="nodeDrawer" class="node-drawer hidden" aria-label="Node Details">
       <div class="drawer-head">
-        <div>
-          <span class="hero-eyebrow">NODE TELEMETRY INSPECTOR</span>
-          <h3 id="drawerTitle">Node</h3>
-        </div>
-        <button id="closeDrawerBtn" class="btn btn-ghost" type="button">Close</button>
+        <strong id="drawerTitle">Node Inspector</strong>
+        <button id="closeDrawerBtn" class="ghost-btn" type="button">&times;</button>
       </div>
       <div id="drawerBody" class="drawer-body"></div>
     </aside>
