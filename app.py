@@ -1450,8 +1450,16 @@ def admin_broadcast(req: BroadcastNewsRequest, _: Dict[str, Any] = Depends(_requ
 def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
     with sim.lock:
         max_water = round(max((d["water_level"] for d in sim.drains.values()), default=32.0), 1)
-        jammed_count = sum(1 for p in sim.pumps if p["jammed"])
-        running_pumps = sum(1 for p in sim.pumps if p["running"])
+        avg_water = round(sum(d["water_level"] for d in sim.drains.values()) / max(1, len(sim.drains)), 1)
+        jammed_pumps = [p for p in sim.pumps if p["jammed"]]
+        running_pumps = [p for p in sim.pumps if p["running"]]
+        dead_subs = [s["id"] for s in sim.substations.values() if s["status"] == "DEAD"]
+        flooded_drains = [d["id"] for d in sim.drains.values() if d["water_level"] >= CRITICAL_WATER_THRESHOLD]
+        high_drains = [d["id"] for d in sim.drains.values() if SAFETY_WATER_THRESHOLD <= d["water_level"] < CRITICAL_WATER_THRESHOLD]
+        min_battery = round(min((s["battery_pct"] for s in sim.substations.values() if s["status"] != "DEAD"), default=0.0), 1)
+        total_hyd_kw = round(sum(d["hydraulic_kw"] for d in sim.drains.values()), 2)
+        total_solar_kw = round(sum(h["solar_kw"] for h in sim.solar_nodes.values() if h["status"] != "DEAD"), 1)
+
         live_snap = {
             "step_num": sim.step_num,
             "system_mode": sim.system_mode,
@@ -1459,11 +1467,14 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
             "power_grid_online": sim.power_grid_online,
             "cloud_online": sim.cloud_online,
             "rain_mm_hr": sim.rain_mm_hr,
+            "avg_water_pct": avg_water,
             "peak_water_pct": max_water,
             "seismic_mag": sim.seismic_mag,
             "seismic_pga_g": sim.seismic_pga_g,
-            "running_pumps": running_pumps,
-            "jammed_pumps": jammed_count,
+            "running_pumps": len(running_pumps),
+            "jammed_pumps": len(jammed_pumps),
+            "dead_substations": dead_subs,
+            "flooded_drains": flooded_drains,
             "bmtc_bus_buffer": sim.bmtc_bus_buffer,
             "bmtc_bus_deliveries": sim.bmtc_bus_deliveries,
             "last_event_banner": sim.last_event_banner,
@@ -1474,58 +1485,87 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
     water = float(live_snap["peak_water_pct"])
     seismic_g = float(live_snap["seismic_pga_g"])
     prompt_lc = req.user_prompt.lower()
+    is_offline = not live_snap["cloud_online"] or "offline" in prompt_lc
+
+    if flooded_drains:
+        cascade_msg = (
+            f"[LOCAL EDGE BRAIN • Step #{live_snap['step_num']}] CRITICAL SURGE: {len(flooded_drains)} drains "
+            f"({', '.join(flooded_drains[:5])}) >=75% (peak {water}%). Local relays tripped 230V street wires to 0V, "
+            f"redirecting +{sim.power_freed_kw} kW to {len(running_pumps)} active pumps without cloud commands."
+        )
+    elif high_drains:
+        cascade_msg = (
+            f"[LOCAL EDGE BRAIN • Step #{live_snap['step_num']}] RISING WATER: {len(high_drains)} drains >=55% "
+            f"(peak {water}%, rain {rain} mm/hr). Edge controllers autonomously engaged {len(running_pumps)} sump pumps "
+            f"and harvested {total_hyd_kw} kW hydraulic + {total_solar_kw} kW solar power."
+        )
+    else:
+        cascade_msg = (
+            f"[LOCAL EDGE BRAIN • Step #{live_snap['step_num']}] NOMINAL WATCH: Basin avg {avg_water}% (peak {water}%), "
+            f"rain {rain} mm/hr, min substation battery {min_battery}%. Edge rules armed for >=55% pump start & >=75% 0V cutoff."
+        )
+
+    ops_actions = [
+        f"Edge Autonomy: {len(running_pumps)}/12 pumps running; "
+        + (
+            f"bypass active for jammed {', '.join(p['id'] + '->' + p['backup_partner'] for p in jammed_pumps)}."
+            if jammed_pumps
+            else "all 12 pumps healthy (<18A nominal)."
+        ),
+        (
+            f"Microgrid Islanding: Running on {total_solar_kw} kW ridge solar (H01/H02) + {total_hyd_kw} kW drain hydraulics "
+            f"(min substation battery {min_battery}%)."
+            if not live_snap["power_grid_online"]
+            else f"Grid + Hybrid Assist: 11kV online alongside {total_solar_kw} kW solar & {total_hyd_kw} kW hydraulic backup."
+        ),
+    ]
+    if dead_subs:
+        ops_actions.append(f"Mesh Reroute Active: Substations {', '.join(dead_subs)} offline; neighbor drains hopped via H01/H02 to dry vaults.")
 
     if "forensic" in prompt_lc or "reconstruct" in prompt_lc or "fram" in prompt_lc:
         forensic_text = (
-            f"Forensic Gap Reconstruction (Step #{live_snap['step_num']}): Local SQLite WAL + underground RCC FRAM capture "
-            f"last-node readings while dry-zone vaults V-ORR/V-HSR hold XOR shards and BMTC bus mule ({live_snap['bmtc_bus_buffer']} buffered, "
-            f"{live_snap['bmtc_bus_deliveries']} delivered) bridges offline windows with SHA-256 continuity checks."
-        )
-    elif "red-team" in prompt_lc or "breaks first" in prompt_lc or "weakness" in prompt_lc:
-        forensic_text = (
-            f"Red-Team Audit Trail: Any blackout gap during {live_snap['system_mode']} is cross-checked via WAL sequence numbers, "
-            "RCC FRAM timestamps, and XOR shard parity before cloud commit."
+            f"Offline Forensic Buffer (Step #{live_snap['step_num']}): {sim.saved_locally_waiting} events locked in SQLite WAL + "
+            f"underground RCC FRAM chips, mirrored via XOR shards at V-ORR/V-HSR and queued ({live_snap['bmtc_bus_buffer']} packets) "
+            "on the BMTC bus data mule for SHA-256 cloud reconciliation."
         )
     else:
         forensic_text = (
-            f"Preserve local events in SQLite WAL + underground RCC heat-resistant FRAM, rebuild missing shards via Dry-Vault XOR + "
-            f"BMTC bus mule ({live_snap['bmtc_bus_buffer']} queued), and verify zero-gap SHA-256."
+            f"Zero-Loss Local Ledger: SQLite WAL + RCC FRAM recording every state transition offline; {live_snap['bmtc_bus_buffer']} "
+            f"bundles staged for BMTC bus mule ({live_snap['bmtc_bus_deliveries']} already delivered) + Dry-Vault XOR parity."
         )
 
-    fallback = UnifiedCityBrainResponse(
-        source="deterministic-fallback",
-        cascade_forecast=(
-            f"Step #{live_snap['step_num']} ({live_snap['system_mode']}): Rain {rain} mm/hr, "
-            f"peak drain {water}%, PGA {seismic_g}g. Pumps auto-engage >=55% and street lines cut to 0V >=75%."
-        ),
+    local_response = UnifiedCityBrainResponse(
+        source="local-edge-brain (OFFLINE AUTONOMOUS)" if is_offline else "local-edge-brain (fallback)",
+        cascade_forecast=cascade_msg,
         simulated_triggers=SimulatedTriggers(
             rain_mm_hr=max(rain, 65.0) if "cloudburst" in prompt_lc or "flood" in prompt_lc else rain,
             water_level_pct=max(water, 78.0) if "cloudburst" in prompt_lc or "flood" in prompt_lc else water,
             seismic_g=max(seismic_g, 0.24) if "quake" in prompt_lc or "seismic" in prompt_lc or "5.4" in prompt_lc else seismic_g,
-            jam_pump=bool(jammed_count > 0 or "pump" in prompt_lc),
+            jam_pump=bool(jammed_pumps or "pump" in prompt_lc),
             cut_power=bool(not live_snap["power_grid_online"] or "blackout" in prompt_lc or "power" in prompt_lc),
         ),
-        city_ops_actions=[
-            f"Verify auto-pumping (>=55%) and 0V street cutoff (>=75%); {running_pumps} pumps running, {jammed_count} jammed.",
-            "Check solar nodes H01/H02, low-elevation hydraulic generation, and mesh reroutes around S01-S04.",
-        ],
+        city_ops_actions=ops_actions,
         citizen_advisory=(
-            "Avoid flooded roads, underpasses, and downed cables. Dry-zone high-ground hubs V-ORR (924m) and V-HSR (921m) are available if alerts escalate."
+            f"Alert ({live_snap['system_mode']}): Peak drain water is {water}%. Stay clear of flooded underpasses and poles; "
+            "proceed to dry-zone high-ground shelters V-ORR (924m) or V-HSR (921m) if water rises."
         ),
         forensic_recovery_plan=forensic_text,
         red_team_bottleneck=(
-            "Adjacent low-elevation drain/substation loss before BMTC bus mule upload increases reliance on XOR shard reconstruction and polymer healing."
+            f"Substation battery floor ({min_battery}%) and multi-node loss in {', '.join(dead_subs) if dead_subs else 'low-lying Bellandur/Ecospace'} "
+            "if rainfall sustains >60 mm/hr before BMTC bus mule pickup."
         ),
         red_team_upgrade=(
-            "Trigger pre-emptive load shedding and drone FRAM harvesting whenever rainfall exceeds 45 mm/hr or PGA rises above 0.15g."
+            "Pre-charge substation LiFePO4 banks from ridge solar H01/H02 at >40 mm/hr rain and stagger pump pairs at 14A cap."
         ),
     )
 
+    if is_offline:
+        return local_response
+
     api_key = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
     if not api_key:
-        print("GEMINI_ERR: GEMINI_API_KEY / GOOGLE_API_KEY missing or empty", flush=True)
-        fallback.cascade_forecast = "[GEMINI_ERR: Missing GEMINI_API_KEY env var] " + fallback.cascade_forecast
-        return fallback
+        local_response.source = "local-edge-brain (no-api-key)"
+        return local_response
 
     prompt = (
         f"Operator Request: {req.user_prompt}\n"
@@ -1551,12 +1591,12 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
             ),
         )
         parsed = UnifiedCityBrainResponse.model_validate_json(res.text)
-        parsed.source = "gemini-3.5-flash-lite"
+        parsed.source = "gemini-3.5-flash-lite (CLOUD SYNCED)"
         return parsed
     except Exception as exc:
         print("GEMINI_ERR:", repr(exc), flush=True)
-        fallback.cascade_forecast = f"[GEMINI_ERR: {exc}] " + fallback.cascade_forecast
-        return fallback
+        local_response.source = "local-edge-brain (cloud-unreachable)"
+        return local_response
 
 
 @app.post("/api/demo/session")
