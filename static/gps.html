@@ -29,10 +29,10 @@
       background: #1e293b;
       color: #e2e8f0;
       border: 1px solid #334155;
-      padding: 8px 13px;
+      padding: 8px 12px;
       border-radius: 8px;
       text-decoration: none;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s;
@@ -42,10 +42,13 @@
     .btn-primary:hover { background: #0369a1; }
     .btn-emerald { background: #059669; border-color: #059669; color: #fff; }
     .btn-emerald:hover { background: #047857; }
-    .container { max-width: 1320px; margin: 16px auto; padding: 0 16px; }
+    .btn-purple { background: #7e22ce; border-color: #9333ea; color: #fff; }
+    .btn-purple:hover { background: #6b21a8; }
+
+    .container { max-width: 1340px; margin: 14px auto; padding: 0 16px; }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -53,30 +56,46 @@
       background: #0f172a;
       border: 1px solid #1e293b;
       border-radius: 12px;
-      padding: 13px 15px;
+      padding: 12px 14px;
     }
     .card.clickable { cursor: pointer; transition: border-color 0.15s, transform 0.12s; }
     .card.clickable:hover { border-color: #38bdf8; transform: translateY(-1px); }
     .label { font-size: 11px; text-transform: uppercase; color: #94a3b8; letter-spacing: 0.05em; }
-    .val { font-size: 17px; font-weight: 700; margin-top: 5px; color: #38bdf8; }
-    .sub { font-size: 12px; color: #64748b; margin-top: 4px; }
+    .val { font-size: 16.5px; font-weight: 700; margin-top: 5px; color: #38bdf8; }
+    .sub { font-size: 11.5px; color: #94a3b8; margin-top: 4px; }
+
+    .toolbar-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+    }
+    .toolbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .workspace {
       display: grid;
-      grid-template-columns: 1fr 330px;
+      grid-template-columns: 1fr 345px;
       gap: 14px;
       align-items: start;
     }
-    @media (max-width: 960px) {
+    @media (max-width: 980px) {
       .workspace { grid-template-columns: 1fr; }
     }
 
     #map {
-      height: 540px;
+      height: 545px;
       width: 100%;
       border-radius: 14px;
       border: 1px solid #334155;
       z-index: 1;
+      cursor: crosshair;
     }
 
     .sidebar-panel {
@@ -84,13 +103,19 @@
       border: 1px solid #1e293b;
       border-radius: 14px;
       padding: 14px;
-      max-height: 540px;
+      max-height: 545px;
       overflow-y: auto;
     }
-    .sidebar-panel h3 {
-      margin: 0 0 10px;
-      font-size: 14px;
-      color: #e2e8f0;
+    .sidebar-panel h3 { margin: 0 0 10px; font-size: 14px; color: #e2e8f0; }
+    .search-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #020617;
+      color: #f8fafc;
+      font-size: 12.5px;
+      margin-bottom: 10px;
     }
     .filter-row {
       display: flex;
@@ -99,8 +124,8 @@
       margin-bottom: 12px;
     }
     .filter-chip {
-      font-size: 12px;
-      padding: 5px 10px;
+      font-size: 11.5px;
+      padding: 5px 9px;
       border-radius: 999px;
       border: 1px solid #334155;
       background: #1e293b;
@@ -113,20 +138,16 @@
       color: #fff;
       font-weight: 600;
     }
-    .asset-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .asset-list { display: flex; flex-direction: column; gap: 8px; }
     .asset-item {
       background: #1e293b;
       border: 1px solid #334155;
       border-radius: 10px;
       padding: 9px 11px;
       cursor: pointer;
-      transition: border-color 0.15s;
+      transition: border-color 0.15s, background 0.15s;
     }
-    .asset-item:hover { border-color: #38bdf8; }
+    .asset-item:hover { border-color: #38bdf8; background: #243247; }
     .asset-top {
       display: flex;
       justify-content: space-between;
@@ -134,26 +155,19 @@
       font-size: 13px;
       font-weight: 600;
     }
-    .asset-meta {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 3px;
-    }
+    .asset-meta { font-size: 11px; color: #94a3b8; margin-top: 3px; }
     .badge {
       font-size: 10px;
       padding: 2px 7px;
       border-radius: 999px;
       font-weight: 700;
     }
-    .b-shelter { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
-    .b-sub { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
-    .b-pump { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .b-shelter { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+    .b-sub { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .b-pump { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
 
-    /* Custom SVG Map Pin Styling */
-    .nx-pin-wrap {
-      background: transparent;
-      border: none;
-    }
+    /* Custom SVG Map Pins */
+    .nx-pin-wrap { background: transparent; border: none; }
     .nx-user-pulse {
       animation: pulseRing 1.8s infinite ease-out;
       transform-origin: center;
@@ -169,18 +183,21 @@
       border-radius: 10px;
     }
     .leaflet-popup-tip { background: #0f172a; }
+    .leaflet-tile-pane.dark-tiles {
+      filter: invert(0.92) hue-rotate(180deg) brightness(0.92) contrast(1.08);
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div>
       <h1>NeroX Interactive GPS • Shelters, Sump Pumps &amp; Mesh Locator</h1>
-      <p>Zoom, filter layers, or tap any pin/card to locate the nearest high-ground shelter, substation, or sump pump.</p>
+      <p>Click anywhere on the map to move your pin, zoom into streets, or jump straight to the nearest shelter or sump pump.</p>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button id="locateBtn" class="btn btn-primary" type="button">Center on My GPS</button>
-      <button id="zoomNearestShelterBtn" class="btn btn-emerald" type="button">Locate Nearest Shelter</button>
-      <button id="zoomNearestPumpBtn" class="btn" type="button">Locate Nearest Pump</button>
+      <button id="locateBtn" class="btn btn-primary" type="button">Request Live GPS</button>
+      <button id="zoomNearestShelterBtn" class="btn btn-purple" type="button">Locate Nearest Shelter</button>
+      <button id="zoomNearestPumpBtn" class="btn btn-emerald" type="button">Locate Nearest Pump</button>
       <button id="simBellandurBtn" class="btn" type="button">Simulate Field GPS</button>
       <a href="/" class="btn">&larr; Back to NeroX Portal</a>
     </div>
@@ -189,29 +206,42 @@
   <main class="container">
     <div class="kpi-grid">
       <div class="card">
-        <div class="label">GPS Fix Status</div>
-        <div id="gpsStatus" class="val">Requesting GPS...</div>
-        <div id="gpsAccuracy" class="sub">Allow location or click Simulate Field GPS</div>
+        <div class="label">Location Mode</div>
+        <div id="gpsStatus" class="val">Field Reference Active</div>
+        <div id="gpsAccuracy" class="sub">Click map or 'Request Live GPS' to update</div>
       </div>
       <div class="card">
-        <div class="label">Live Coordinates</div>
-        <div id="gpsCoords" class="val">-- , --</div>
-        <div id="gpsZoomHint" class="sub">Scroll or pinch map to zoom into streets</div>
+        <div class="label">Active Pin Coordinates</div>
+        <div id="gpsCoords" class="val">12.92650, 77.67780</div>
+        <div id="gpsZoomHint" class="sub">Drag pin or click map to test any point</div>
       </div>
       <div id="cardNearestShelter" class="card clickable" title="Click to zoom to nearest shelter">
-        <div class="label">Nearest High-Ground Shelter (Click to Zoom)</div>
-        <div id="nearestShelter" class="val" style="color:#c084fc;">Scanning...</div>
-        <div id="nearestShelterDist" class="sub">Dry-zone flood-safe relief vault</div>
+        <div class="label">Nearest High-Ground Shelter</div>
+        <div id="nearestShelter" class="val" style="color:#c084fc;">Computing...</div>
+        <div id="nearestShelterDist" class="sub">Tap to zoom &amp; inspect</div>
       </div>
       <div id="cardNearestPump" class="card clickable" title="Click to zoom to nearest pump">
-        <div class="label">Nearest Auto-Sump Pump (Click to Zoom)</div>
-        <div id="nearestPump" class="val" style="color:#34d399;">Scanning...</div>
-        <div id="nearestPumpDist" class="sub">55%+ auto-drainage &amp; 0V cutoff zone</div>
+        <div class="label">Nearest Auto-Sump Pump</div>
+        <div id="nearestPump" class="val" style="color:#34d399;">Computing...</div>
+        <div id="nearestPumpDist" class="sub">Tap to zoom &amp; inspect</div>
       </div>
       <div id="cardNearestSub" class="card clickable" title="Click to zoom to nearest substation">
-        <div class="label">Nearest Ward Substation (Click to Zoom)</div>
-        <div id="nearestSub" class="val" style="color:#fbbf24;">Scanning...</div>
-        <div id="nearestSubDist" class="sub">Bellandur / Ecospace / Iblur / Agara</div>
+        <div class="label">Nearest Ward Substation</div>
+        <div id="nearestSub" class="val" style="color:#fbbf24;">Computing...</div>
+        <div id="nearestSubDist" class="sub">Tap to zoom &amp; inspect</div>
+      </div>
+    </div>
+
+    <div class="toolbar-strip">
+      <div class="toolbar-group">
+        <span style="color:#94a3b8;">Quick Zoom Presets:</span>
+        <button class="btn" type="button" onclick="flyOverview()">Full Basin (Overview)</button>
+        <button class="btn" type="button" onclick="flyToPoint(12.9260, 77.6762, 16)">Bellandur &amp; Ecospace</button>
+        <button class="btn" type="button" onclick="flyToPoint(12.9222, 77.6570, 16)">Iblur &amp; Agara</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="toggleRingBtn" class="btn" type="button">Radius Ring: ON (1.5 km)</button>
+        <button id="toggleThemeBtn" class="btn" type="button">Map Theme: Street</button>
       </div>
     </div>
 
@@ -219,7 +249,8 @@
       <div id="map"></div>
 
       <aside class="sidebar-panel">
-        <h3>Infrastructure &amp; Nearest Assets</h3>
+        <h3>Nearest Infrastructure Directory</h3>
+        <input id="assetSearch" class="search-input" type="text" placeholder="Search pump P01..P12, ward, or shelter..." />
         <div class="filter-row">
           <button class="filter-chip active" data-filter="ALL" type="button">All (18)</button>
           <button class="filter-chip" data-filter="shelter" type="button">Shelters (2)</button>
@@ -234,17 +265,14 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const NEROX_ASSETS = [
-      // 2 High-Ground Dry-Zone Shelters & Vaults
       { id: "V-ORR", name: "V-ORR High-Ground Shelter & Vault", type: "shelter", ward: "Outer Ring Road", lat: 12.9352, lng: 77.6914, elev: "924m", detail: "OPEN & DRY • Solar + Diesel + XOR Vault" },
       { id: "V-HSR", name: "V-HSR High-Ground Shelter & Hub", type: "shelter", ward: "HSR Layout", lat: 12.9121, lng: 77.6446, elev: "921m", detail: "OPEN & DRY • Solar + LiFePO4 + XOR Vault" },
 
-      // 4 Ward Substations
       { id: "S01", name: "S01 Bellandur Substation", type: "sub", ward: "Bellandur", lat: 12.9260, lng: 77.6762, elev: "884m", detail: "11kV Grid + Battery + Self-Healing Mesh" },
       { id: "S02", name: "S02 Ecospace Substation", type: "sub", ward: "Ecospace", lat: 12.9279, lng: 77.6815, elev: "884m", detail: "11kV Grid + Solar Mesh Hop H01" },
       { id: "S03", name: "S03 Iblur Substation", type: "sub", ward: "Iblur", lat: 12.9218, lng: 77.6656, elev: "884m", detail: "11kV Grid + Solar Mesh Hop H02" },
       { id: "S04", name: "S04 Agara Substation", type: "sub", ward: "Agara", lat: 12.9225, lng: 77.6487, elev: "884m", detail: "11kV Grid + V-HSR Dry Vault Uplink" },
 
-      // 12 Automated Sump Pumps across the 4 Wards
       { id: "P01", name: "P01 Sump Pump (Drain D01)", type: "pump", ward: "Bellandur", lat: 12.9272, lng: 77.6745, elev: "878m", detail: "Auto-ON >=55% • Backup: P02 • Hydraulic Assist" },
       { id: "P02", name: "P02 Sump Pump (Drain D03)", type: "pump", ward: "Bellandur", lat: 12.9251, lng: 77.6778, elev: "876m", detail: "Auto-ON >=55% • Backup: P01 • 0V Cutoff >=75%" },
       { id: "P03", name: "P03 Sump Pump (Drain D05)", type: "pump", ward: "Bellandur", lat: 12.9242, lng: 77.6739, elev: "876m", detail: "Auto-ON >=55% • Backup: P04 • RCC FRAM Armed" },
@@ -274,7 +302,6 @@
         });
       }
       if (type === "shelter") {
-        // Purple Teardrop Pin with House/Shield Symbol
         return L.divIcon({
           className: "nx-pin-wrap",
           iconSize: [34, 42],
@@ -288,7 +315,6 @@
         });
       }
       if (type === "sub") {
-        // Amber Teardrop Pin with Lightning Bolt
         return L.divIcon({
           className: "nx-pin-wrap",
           iconSize: [32, 40],
@@ -301,7 +327,6 @@
             </svg>`
         });
       }
-      // Emerald Teardrop Pin with Water/Pump Drop
       return L.divIcon({
         className: "nx-pin-wrap",
         iconSize: [28, 36],
@@ -315,8 +340,8 @@
       });
     }
 
-    const map = L.map("map", { zoomControl: true }).setView([12.9260, 77.6762], 14);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    const map = L.map("map", { zoomControl: true }).setView([12.9265, 77.6778], 14);
+    const tileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "&copy; OpenStreetMap contributors"
     }).addTo(map);
@@ -331,7 +356,7 @@
     NEROX_ASSETS.forEach((asset) => {
       const marker = L.marker([asset.lat, asset.lng], { icon: createPinIcon(asset.type) })
         .bindPopup(
-          `<div style="min-width:190px;">
+          `<div style="min-width:205px;">
             <strong style="color:#38bdf8;font-size:14px;">${asset.name}</strong><br/>
             <span style="color:#cbd5e1;font-size:12px;">Ward: ${asset.ward} • Elev: ${asset.elev}</span><br/>
             <span style="color:#34d399;font-size:11px;">${asset.detail}</span>
@@ -342,14 +367,17 @@
     });
 
     let userMarker = null;
-    let accuracyCircle = null;
+    let radiusCircle = null;
     let shelterLine = null;
     let pumpLine = null;
-    let latestPos = null;
+    let latestPos = { lat: 12.9265, lng: 77.6778 };
     let nearestShelterObj = null;
     let nearestPumpObj = null;
     let nearestSubObj = null;
     let activeFilter = "ALL";
+    let searchQuery = "";
+    let showRadiusRing = true;
+    let darkTiles = false;
 
     function haversineKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
@@ -363,6 +391,14 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
+    function flyToPoint(lat, lng, zoom = 16) {
+      map.flyTo([lat, lng], zoom, { duration: 0.75 });
+    }
+
+    function flyOverview() {
+      map.flyTo([12.9245, 77.6680], 13, { duration: 0.75 });
+    }
+
     function focusAsset(assetId) {
       const asset = NEROX_ASSETS.find((a) => a.id === assetId);
       const marker = markersById[assetId];
@@ -370,59 +406,80 @@
       if (!map.hasLayer(layerGroups[asset.type])) {
         map.addLayer(layerGroups[asset.type]);
       }
-      map.flyTo([asset.lat, asset.lng], 16, { duration: 0.8 });
+      map.flyTo([asset.lat, asset.lng], 16, { duration: 0.75 });
       marker.openPopup();
     }
 
     function renderDirectory() {
       const listEl = document.getElementById("assetList");
+      const q = searchQuery.trim().toLowerCase();
       const items = NEROX_ASSETS
         .filter((a) => activeFilter === "ALL" || a.type === activeFilter)
+        .filter((a) => !q || `${a.id} ${a.name} ${a.ward} ${a.detail}`.toLowerCase().includes(q))
         .map((a) => ({
           ...a,
-          dist: latestPos ? haversineKm(latestPos.lat, latestPos.lng, a.lat, a.lng) : null
+          dist: haversineKm(latestPos.lat, latestPos.lng, a.lat, a.lng)
         }))
-        .sort((a, b) => (a.dist !== null && b.dist !== null ? a.dist - b.dist : 0));
+        .sort((a, b) => a.dist - b.dist);
 
-      listEl.innerHTML = items
-        .map((a) => {
-          const badgeClass = a.type === "shelter" ? "b-shelter" : a.type === "sub" ? "b-sub" : "b-pump";
-          const badgeLabel = a.type === "shelter" ? "SHELTER" : a.type === "sub" ? "SUBSTATION" : "SUMP PUMP";
-          const distText = a.dist !== null ? ` • ${a.dist.toFixed(2)} km away` : "";
-          return `
-            <div class="asset-item" onclick="focusAsset('${a.id}')">
-              <div class="asset-top">
-                <span>${a.id} • ${a.ward}</span>
-                <span class="badge ${badgeClass}">${badgeLabel}</span>
-              </div>
-              <div class="asset-meta">${a.name} (${a.elev})${distText}</div>
-            </div>
-          `;
-        })
-        .join("");
+      listEl.innerHTML = items.length
+        ? items
+            .map((a) => {
+              const badgeClass = a.type === "shelter" ? "b-shelter" : a.type === "sub" ? "b-sub" : "b-pump";
+              const badgeLabel = a.type === "shelter" ? "SHELTER" : a.type === "sub" ? "SUBSTATION" : "SUMP PUMP";
+              const walkMin = Math.max(1, Math.round((a.dist / 4.5) * 60));
+              return `
+                <div class="asset-item" onclick="focusAsset('${a.id}')">
+                  <div class="asset-top">
+                    <span>${a.id} • ${a.ward}</span>
+                    <span class="badge ${badgeClass}">${badgeLabel}</span>
+                  </div>
+                  <div class="asset-meta">${a.name} (${a.elev}) • <strong>${a.dist.toFixed(2)} km</strong> (~${walkMin} min walk)</div>
+                </div>
+              `;
+            })
+            .join("")
+        : `<div class="sub">No matching infrastructure found.</div>`;
     }
 
-    function updatePosition(lat, lng, accMeters, label) {
+    function updatePosition(lat, lng, accMeters, label, shouldFly = false) {
       latestPos = { lat, lng };
-      document.getElementById("gpsStatus").textContent = label || "LIVE GPS LOCKED";
+      document.getElementById("gpsStatus").textContent = label || "PIN UPDATED";
       document.getElementById("gpsCoords").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-      document.getElementById("gpsAccuracy").textContent = `Accuracy: ±${Math.round(accMeters)} m`;
+      document.getElementById("gpsAccuracy").textContent = accMeters ? `Accuracy: ±${Math.round(accMeters)} m • Click map to move` : "Click map or drag pin to test any street";
 
       if (!userMarker) {
-        userMarker = L.marker([lat, lng], { icon: createPinIcon("user"), zIndexOffset: 1000 })
+        userMarker = L.marker([lat, lng], { icon: createPinIcon("user"), draggable: true, zIndexOffset: 1000 })
           .addTo(map)
-          .bindPopup("<strong>Your Live GPS Location</strong>");
-        accuracyCircle = L.circle([lat, lng], {
-          radius: accMeters,
-          color: "#38bdf8",
-          fillColor: "#38bdf8",
-          fillOpacity: 0.12,
-          weight: 1.5
-        }).addTo(map);
-        map.setView([lat, lng], 15);
+          .bindPopup("<strong>Your Pin</strong><br/><small>Drag me or click anywhere on the map</small>");
+        userMarker.on("dragend", (e) => {
+          const pt = e.target.getLatLng();
+          updatePosition(pt.lat, pt.lng, null, "CUSTOM DRAGGED PIN", false);
+        });
       } else {
         userMarker.setLatLng([lat, lng]);
-        accuracyCircle.setLatLng([lat, lng]).setRadius(accMeters);
+      }
+
+      if (showRadiusRing) {
+        if (!radiusCircle) {
+          radiusCircle = L.circle([lat, lng], {
+            radius: 1500,
+            color: "#38bdf8",
+            fillColor: "#38bdf8",
+            fillOpacity: 0.06,
+            weight: 1.5,
+            dashArray: "5, 5"
+          }).addTo(map);
+        } else {
+          radiusCircle.setLatLng([lat, lng]);
+        }
+      } else if (radiusCircle) {
+        map.removeLayer(radiusCircle);
+        radiusCircle = null;
+      }
+
+      if (shouldFly) {
+        map.flyTo([lat, lng], 15, { duration: 0.7 });
       }
 
       const byType = (t) =>
@@ -435,32 +492,41 @@
       nearestSubObj = byType("sub")[0];
 
       document.getElementById("nearestShelter").textContent = `${nearestShelterObj.id} (${nearestShelterObj.elev})`;
-      document.getElementById("nearestShelterDist").textContent = `${nearestShelterObj.name} • ${nearestShelterObj.dist.toFixed(2)} km`;
+      document.getElementById("nearestShelterDist").textContent = `${nearestShelterObj.ward} • ${nearestShelterObj.dist.toFixed(2)} km • Click to zoom`;
 
       document.getElementById("nearestPump").textContent = `${nearestPumpObj.id} (${nearestPumpObj.ward})`;
-      document.getElementById("nearestPumpDist").textContent = `${nearestPumpObj.name} • ${nearestPumpObj.dist.toFixed(2)} km`;
+      document.getElementById("nearestPumpDist").textContent = `${nearestPumpObj.name} • ${nearestPumpObj.dist.toFixed(2)} km • Click to zoom`;
 
       document.getElementById("nearestSub").textContent = `${nearestSubObj.id} (${nearestSubObj.ward})`;
-      document.getElementById("nearestSubDist").textContent = `${nearestSubObj.name} • ${nearestSubObj.dist.toFixed(2)} km`;
+      document.getElementById("nearestSubDist").textContent = `${nearestSubObj.name} • ${nearestSubObj.dist.toFixed(2)} km • Click to zoom`;
 
-      // Draw dashed routing lines from user GPS to nearest shelter (purple) and nearest pump (emerald)
       if (shelterLine) map.removeLayer(shelterLine);
       if (pumpLine) map.removeLayer(pumpLine);
 
       shelterLine = L.polyline(
         [[lat, lng], [nearestShelterObj.lat, nearestShelterObj.lng]],
-        { color: "#c084fc", weight: 3, dashArray: "6, 6", opacity: 0.85 }
+        { color: "#c084fc", weight: 3, dashArray: "6, 6", opacity: 0.9 }
       ).addTo(map);
 
       pumpLine = L.polyline(
         [[lat, lng], [nearestPumpObj.lat, nearestPumpObj.lng]],
-        { color: "#34d399", weight: 2.5, dashArray: "4, 6", opacity: 0.85 }
+        { color: "#34d399", weight: 2.5, dashArray: "4, 6", opacity: 0.9 }
       ).addTo(map);
 
       renderDirectory();
     }
 
-    // Filter chips
+    // Click anywhere on the map to move the pin & recalculate nearest shelters/pumps
+    map.on("click", (e) => {
+      updatePosition(e.latlng.lat, e.latlng.lng, null, "MAP CLICK PIN", false);
+    });
+
+    // Search & filter chips
+    document.getElementById("assetSearch").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderDirectory();
+    });
+
     document.querySelectorAll(".filter-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         document.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
@@ -478,10 +544,7 @@
       });
     });
 
-    // Quick-zoom buttons & KPI card clicks
-    document.getElementById("locateBtn").addEventListener("click", () => {
-      if (latestPos) map.flyTo([latestPos.lat, latestPos.lng], 16, { duration: 0.7 });
-    });
+    // Top & KPI buttons
     document.getElementById("zoomNearestShelterBtn").addEventListener("click", () => {
       if (nearestShelterObj) focusAsset(nearestShelterObj.id);
     });
@@ -498,24 +561,45 @@
       if (nearestSubObj) focusAsset(nearestSubObj.id);
     });
     document.getElementById("simBellandurBtn").addEventListener("click", () => {
-      updatePosition(12.9265, 77.6778, 12, "SIMULATED BELLANDUR GPS");
-      map.flyTo([12.9265, 77.6778], 15, { duration: 0.7 });
+      updatePosition(12.9265, 77.6778, 12, "SIMULATED BELLANDUR GPS", true);
     });
 
-    renderDirectory();
+    document.getElementById("toggleRingBtn").addEventListener("click", (e) => {
+      showRadiusRing = !showRadiusRing;
+      e.target.textContent = showRadiusRing ? "Radius Ring: ON (1.5 km)" : "Radius Ring: OFF";
+      updatePosition(latestPos.lat, latestPos.lng, null, document.getElementById("gpsStatus").textContent, false);
+    });
 
-    if ("geolocation" in navigator) {
-      navigator.geolocation.watchPosition(
+    document.getElementById("toggleThemeBtn").addEventListener("click", (e) => {
+      darkTiles = !darkTiles;
+      const pane = tileLayer.getPane();
+      if (pane) pane.classList.toggle("dark-tiles", darkTiles);
+      e.target.textContent = darkTiles ? "Map Theme: Dark" : "Map Theme: Street";
+    });
+
+    function requestRealGPS() {
+      if (!("geolocation" in navigator)) {
+        document.getElementById("gpsStatus").textContent = "Geolocation Unsupported";
+        return;
+      }
+      document.getElementById("gpsStatus").textContent = "Requesting GPS...";
+      navigator.geolocation.getCurrentPosition(
         (pos) => {
-          updatePosition(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, "LIVE GPS LOCKED");
+          updatePosition(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, "LIVE GPS LOCKED", true);
         },
         (err) => {
-          document.getElementById("gpsStatus").textContent = "GPS Permission Blocked";
-          document.getElementById("gpsAccuracy").textContent = err.message + " — click 'Simulate Field GPS' to test.";
+          document.getElementById("gpsStatus").textContent = "GPS Blocked (Using Pin)";
+          document.getElementById("gpsAccuracy").textContent = `${err.message} — allow in browser site settings or click map.`;
         },
-        { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 8000 }
       );
     }
+
+    document.getElementById("locateBtn").addEventListener("click", requestRealGPS);
+
+    // Initialize immediately with Bellandur field reference so buttons & distances work right away
+    updatePosition(latestPos.lat, latestPos.lng, 15, "FIELD REFERENCE (BELLANDUR)", false);
+    requestRealGPS();
   </script>
 </body>
 </html>
