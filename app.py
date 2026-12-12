@@ -1273,6 +1273,7 @@ class GridPulseSimulation:
             }
 
     def get_user_snapshot(self, user_ward: str = "Bellandur") -> Dict[str, Any]:
+        """Citizen-only view: strictly threat alerts, flood updates/news, and public safety level."""
         with self.lock:
             avg_water = round(sum(d["water_level"] for d in self.drains.values()) / len(self.drains), 1)
             max_water = round(max(d["water_level"] for d in self.drains.values()), 1)
@@ -1500,8 +1501,9 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
         ),
     )
 
-    api_key = os.environ.get("GEMINI_API_KEY")
+    api_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
     if not api_key:
+        print("GEMINI_ERR: GEMINI_API_KEY missing or empty", flush=True)
         return fallback
 
     prompt = (
@@ -1530,7 +1532,8 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
         parsed.source = "gemini-2.5-flash"
         return parsed
     except Exception as exc:
-        print("GEMINI_CITY_BRAIN_ERROR:", repr(exc), flush=True)
+        print("GEMINI_ERR:", repr(exc), flush=True)
+        fallback.cascade_forecast = f"[GEMINI_ERR: {exc}] " + fallback.cascade_forecast
         return fallback
 
 
