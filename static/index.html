@@ -110,23 +110,23 @@
         <div class="demo-creds">
           <div class="demo-title">Instant Role Login (Demo Accounts)</div>
           <div class="demo-grid">
-         <button type="button" class="role-card role-admin" id="fillAdminBtn">
+            <button type="button" class="role-card role-admin" id="fillAdminBtn">
               <span class="role-badge">ADMINISTRATOR</span>
               <strong>Ridhima • City Ops</strong>
               <small>Mesh, pumps, FRAM &amp; recovery</small>
-              <code>ridhima / ••••</code>
+              <code>ridhima / 1234</code>
             </button>
             <button type="button" class="role-card role-admin" id="fillPritikaBtn">
               <span class="role-badge">ADMINISTRATOR</span>
               <strong>Pritika • City Ops</strong>
               <small>Mesh, pumps, FRAM &amp; recovery</small>
-              <code>pritika / ••••</code>
+              <code>pritika / 5678</code>
             </button>
             <button type="button" class="role-card role-admin" id="fillRaghviBtn">
               <span class="role-badge">ADMINISTRATOR</span>
               <strong>Raghvi • City Ops</strong>
               <small>Mesh, pumps, FRAM &amp; recovery</small>
-              <code>raghvi / ••••</code>
+              <code>raghvi / 9012</code>
             </button>
             <button type="button" class="role-card role-user" id="fillUserBtn">
               <span class="role-badge user">CITIZEN / USER</span>
@@ -155,6 +155,7 @@
       <div class="topbar-actions">
         <span id="userRiskPill" class="pill pill-normal">STATUS: NORMAL</span>
         <span id="userIdentityBadge" class="pill pill-muted">Citizen</span>
+        <a href="/gps" class="btn btn-cyan" style="text-decoration:none;">Live GPS &amp; Shelters</a>
         <button id="userLogoutBtn" class="btn btn-ghost" type="button">Switch Role / Logout</button>
       </div>
     </header>
@@ -246,6 +247,9 @@
         <button class="nav-item" data-tab="alerts" type="button">
           <span class="nav-dot"></span> Alert Dispatch
         </button>
+        <a href="/gps" class="nav-item" style="text-decoration:none;">
+          <span class="nav-dot"></span> Live GPS Field Map
+        </a>
       </nav>
 
       <div class="sidebar-footer">
@@ -278,6 +282,7 @@
           <button id="toggleAutoBtn" class="btn btn-cyan" type="button">Pause Auto-Sim</button>
           <button id="nextStepBtn" class="btn btn-dark" type="button">Next Step (+15s)</button>
           <button id="judgeDemoBtn" class="btn btn-violet" type="button">Run 1-Click Demo</button>
+          <a href="/gps" class="btn btn-cyan" style="text-decoration:none;">Live GPS Map</a>
           <button id="copyJudgeLinkBtn" class="btn btn-dark" type="button">Copy Judge Link</button>
           <button id="resetBtn" class="btn btn-dark" type="button">Reset</button>
         </div>
