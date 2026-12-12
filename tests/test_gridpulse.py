@@ -104,6 +104,22 @@ class GridPulseTests(unittest.TestCase):
             self.assertIsNotNone(node["recovery_time_sec"])
             self.assertGreater(node["recovery_time_sec"], 0.0)
 
+    def test_one_click_demo_session_links(self) -> None:
+        judge_res = self.client.post("/api/demo/session?mode=judge")
+        self.assertEqual(judge_res.status_code, 200)
+        judge = judge_res.json()
+        self.assertEqual(judge["role"], "admin")
+        state = self.client.get("/api/admin/state", headers={"Authorization": f"Bearer {judge['token']}"}).json()
+        self.assertGreater(state["kpis"]["mesh_reroutes_total"], 0)
+        self.assertTrue(any(a["type"] == "EARTHQUAKE" for a in state["threat_alerts"]))
+
+        cit_res = self.client.post("/api/demo/session?mode=citizen")
+        self.assertEqual(cit_res.status_code, 200)
+        cit = cit_res.json()
+        self.assertEqual(cit["role"], "user")
+        forbidden = self.client.get("/api/admin/state", headers={"Authorization": f"Bearer {cit['token']}"})
+        self.assertEqual(forbidden.status_code, 403)
+
 
 if __name__ == "__main__":
     unittest.main()

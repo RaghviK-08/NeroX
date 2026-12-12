@@ -1447,3 +1447,38 @@ def admin_broadcast(req: BroadcastNewsRequest, _: Dict[str, Any] = Depends(_requ
     with sim.lock:
         sim._push_threat_alert("FLOOD", req.severity.upper(), req.title, req.message, req.ward)
         return {"status": "broadcast_sent", "state": sim.get_admin_snapshot()}
+
+
+@app.post("/api/demo/session")
+def create_demo_session(mode: str = "judge") -> Dict[str, Any]:
+    """One-click judge/citizen live demo session endpoint for direct URLs (?demo=judge or ?demo=citizen)."""
+    if os.environ.get("NEROX_ALLOW_DEMO_LINK", "1") != "1":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Demo links disabled")
+    target_username = "citizen" if mode == "citizen" else "admin"
+    with _db_lock:
+        conn = get_db()
+        try:
+            row = conn.execute(
+                "SELECT username, role, display_name, ward FROM users WHERE username = ?",
+                (target_username,),
+            ).fetchone()
+            if not row:
+                raise HTTPException(status_code=404, detail="Demo account not found")
+            token = secrets.token_urlsafe(24)
+            conn.execute(
+                "INSERT INTO sessions (token, username, role, display_name, created_at) VALUES (?, ?, ?, ?, ?)",
+                (token, row["username"], row["role"], row["display_name"], _now_iso()),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+    if mode == "judge":
+        sim.trigger_action("judge_demo")
+    return {
+        "token": token,
+        "username": row["username"],
+        "role": row["role"],
+        "display_name": row["display_name"],
+        "ward": row["ward"],
+        "mode": mode,
+    }

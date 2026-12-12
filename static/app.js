@@ -815,6 +815,16 @@
     showToast("Simulation reset to nominal state");
   });
 
+  $("copyJudgeLinkBtn").addEventListener("click", async () => {
+    const url = `${window.location.origin}/?demo=judge`;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast(`Copied Judge Live Demo Link: ${url}`);
+    } catch (_) {
+      showToast(`Judge Demo Link: ${url}`);
+    }
+  });
+
   $("recoveryFilter").addEventListener("change", () => {
     if (lastAdminState) renderRecoveryTable(lastAdminState);
   });
@@ -842,6 +852,20 @@
   });
 
   async function boot() {
+    const params = new URLSearchParams(window.location.search);
+    const demoMode = params.get("demo");
+    if (demoMode === "judge" || demoMode === "citizen") {
+      try {
+        const data = await api(`/api/demo/session?mode=${encodeURIComponent(demoMode)}`, { method: "POST" });
+        authToken = data.token;
+        localStorage.setItem(TOKEN_KEY, authToken);
+        showToast(demoMode === "judge" ? "Judge Live Demo Activated" : "Citizen Portal Live Demo Activated", "warn");
+        enterPortal(data);
+        return;
+      } catch (_) {
+        // fallback to normal auth
+      }
+    }
     if (!authToken) return;
     try {
       const me = await api("/api/auth/me");
