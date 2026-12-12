@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NeroX • Live GPS &amp; Safe Shelter Locator</title>
+  <title>NeroX • Interactive Live GPS, Shelters &amp; Pump Locator</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     * { box-sizing: border-box; }
@@ -19,7 +19,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      padding: 16px 24px;
+      padding: 14px 22px;
       background: #0f172a;
       border-bottom: 1px solid #1e293b;
     }
@@ -29,56 +29,159 @@
       background: #1e293b;
       color: #e2e8f0;
       border: 1px solid #334155;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 8px;
       text-decoration: none;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
     }
+    .btn:hover { background: #273549; border-color: #475569; }
     .btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
-    .container { max-width: 1180px; margin: 20px auto; padding: 0 16px; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-emerald { background: #059669; border-color: #059669; color: #fff; }
+    .btn-emerald:hover { background: #047857; }
+    .container { max-width: 1320px; margin: 16px auto; padding: 0 16px; }
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .card {
       background: #0f172a;
       border: 1px solid #1e293b;
       border-radius: 12px;
-      padding: 14px 16px;
+      padding: 13px 15px;
     }
+    .card.clickable { cursor: pointer; transition: border-color 0.15s, transform 0.12s; }
+    .card.clickable:hover { border-color: #38bdf8; transform: translateY(-1px); }
     .label { font-size: 11px; text-transform: uppercase; color: #94a3b8; letter-spacing: 0.05em; }
-    .val { font-size: 18px; font-weight: 700; margin-top: 6px; color: #38bdf8; }
+    .val { font-size: 17px; font-weight: 700; margin-top: 5px; color: #38bdf8; }
     .sub { font-size: 12px; color: #64748b; margin-top: 4px; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
     #map {
-      height: 460px;
+      height: 540px;
       width: 100%;
       border-radius: 14px;
       border: 1px solid #334155;
       z-index: 1;
     }
-    .legend {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-      font-size: 12px;
-      color: #cbd5e1;
+
+    .sidebar-panel {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 14px;
+      max-height: 540px;
+      overflow-y: auto;
     }
+    .sidebar-panel h3 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .filter-chip {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+      font-weight: 600;
+    }
+    .asset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .asset-item {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .asset-item:hover { border-color: #38bdf8; }
+    .asset-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .asset-meta {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+    .badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .b-shelter { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+    .b-sub { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .b-pump { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+
+    /* Custom SVG Map Pin Styling */
+    .nx-pin-wrap {
+      background: transparent;
+      border: none;
+    }
+    .nx-user-pulse {
+      animation: pulseRing 1.8s infinite ease-out;
+      transform-origin: center;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.75); opacity: 0.9; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+    .leaflet-popup-content-wrapper {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+    }
+    .leaflet-popup-tip { background: #0f172a; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div>
-      <h1>NeroX Live GPS • Field Telemetry &amp; High-Ground Shelter Locator</h1>
-      <p>Real-time browser geolocation mapped against Bellandur Basin substations and dry-zone relief vaults.</p>
+      <h1>NeroX Interactive GPS • Shelters, Sump Pumps &amp; Mesh Locator</h1>
+      <p>Zoom, filter layers, or tap any pin/card to locate the nearest high-ground shelter, substation, or sump pump.</p>
     </div>
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button id="locateBtn" class="btn btn-primary" type="button">Center on My GPS</button>
-      <button id="simBellandurBtn" class="btn" type="button">Simulate Bellandur Field Unit</button>
+      <button id="zoomNearestShelterBtn" class="btn btn-emerald" type="button">Locate Nearest Shelter</button>
+      <button id="zoomNearestPumpBtn" class="btn" type="button">Locate Nearest Pump</button>
+      <button id="simBellandurBtn" class="btn" type="button">Simulate Field GPS</button>
       <a href="/" class="btn">&larr; Back to NeroX Portal</a>
     </div>
   </header>
@@ -88,67 +191,165 @@
       <div class="card">
         <div class="label">GPS Fix Status</div>
         <div id="gpsStatus" class="val">Requesting GPS...</div>
-        <div id="gpsAccuracy" class="sub">Waiting for browser location permission</div>
+        <div id="gpsAccuracy" class="sub">Allow location or click Simulate Field GPS</div>
       </div>
       <div class="card">
         <div class="label">Live Coordinates</div>
         <div id="gpsCoords" class="val">-- , --</div>
-        <div id="gpsSpeed" class="sub">Heading &amp; elevation sync</div>
+        <div id="gpsZoomHint" class="sub">Scroll or pinch map to zoom into streets</div>
       </div>
-      <div class="card">
-        <div class="label">Nearest NeroX Substation</div>
-        <div id="nearestSub" class="val">Scanning...</div>
+      <div id="cardNearestShelter" class="card clickable" title="Click to zoom to nearest shelter">
+        <div class="label">Nearest High-Ground Shelter (Click to Zoom)</div>
+        <div id="nearestShelter" class="val" style="color:#c084fc;">Scanning...</div>
+        <div id="nearestShelterDist" class="sub">Dry-zone flood-safe relief vault</div>
+      </div>
+      <div id="cardNearestPump" class="card clickable" title="Click to zoom to nearest pump">
+        <div class="label">Nearest Auto-Sump Pump (Click to Zoom)</div>
+        <div id="nearestPump" class="val" style="color:#34d399;">Scanning...</div>
+        <div id="nearestPumpDist" class="sub">55%+ auto-drainage &amp; 0V cutoff zone</div>
+      </div>
+      <div id="cardNearestSub" class="card clickable" title="Click to zoom to nearest substation">
+        <div class="label">Nearest Ward Substation (Click to Zoom)</div>
+        <div id="nearestSub" class="val" style="color:#fbbf24;">Scanning...</div>
         <div id="nearestSubDist" class="sub">Bellandur / Ecospace / Iblur / Agara</div>
-      </div>
-      <div class="card">
-        <div class="label">Nearest Dry-Zone Shelter</div>
-        <div id="nearestShelter" class="val" style="color:#34d399;">Scanning...</div>
-        <div id="nearestShelterDist" class="sub">High-elevation flood-safe hub</div>
       </div>
     </div>
 
-    <div id="map"></div>
+    <div class="workspace">
+      <div id="map"></div>
 
-    <div class="legend">
-      <span>🔵 <strong>Your Live GPS Pin</strong></span>
-      <span>🟣 <strong>Dry-Zone Shelters (V-ORR 924m, V-HSR 921m)</strong></span>
-      <span>🟠 <strong>Low-Elevation Substations (S01–S04)</strong></span>
+      <aside class="sidebar-panel">
+        <h3>Infrastructure &amp; Nearest Assets</h3>
+        <div class="filter-row">
+          <button class="filter-chip active" data-filter="ALL" type="button">All (18)</button>
+          <button class="filter-chip" data-filter="shelter" type="button">Shelters (2)</button>
+          <button class="filter-chip" data-filter="sub" type="button">Substations (4)</button>
+          <button class="filter-chip" data-filter="pump" type="button">Pumps (12)</button>
+        </div>
+        <div id="assetList" class="asset-list"></div>
+      </aside>
     </div>
   </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const NEROX_NODES = [
-      { id: "S01", name: "S01 Bellandur Substation", type: "sub", lat: 12.9260, lng: 77.6762, elev: "884m" },
-      { id: "S02", name: "S02 Ecospace Substation", type: "sub", lat: 12.9279, lng: 77.6815, elev: "884m" },
-      { id: "S03", name: "S03 Iblur Substation", type: "sub", lat: 12.9218, lng: 77.6656, elev: "884m" },
-      { id: "S04", name: "S04 Agara Substation", type: "sub", lat: 12.9225, lng: 77.6487, elev: "884m" },
-      { id: "V-ORR", name: "V-ORR High-Ground Shelter & Vault", type: "shelter", lat: 12.9352, lng: 77.6914, elev: "924m" },
-      { id: "V-HSR", name: "V-HSR High-Ground Shelter & Vault", type: "shelter", lat: 12.9121, lng: 77.6446, elev: "921m" }
+    const NEROX_ASSETS = [
+      // 2 High-Ground Dry-Zone Shelters & Vaults
+      { id: "V-ORR", name: "V-ORR High-Ground Shelter & Vault", type: "shelter", ward: "Outer Ring Road", lat: 12.9352, lng: 77.6914, elev: "924m", detail: "OPEN & DRY • Solar + Diesel + XOR Vault" },
+      { id: "V-HSR", name: "V-HSR High-Ground Shelter & Hub", type: "shelter", ward: "HSR Layout", lat: 12.9121, lng: 77.6446, elev: "921m", detail: "OPEN & DRY • Solar + LiFePO4 + XOR Vault" },
+
+      // 4 Ward Substations
+      { id: "S01", name: "S01 Bellandur Substation", type: "sub", ward: "Bellandur", lat: 12.9260, lng: 77.6762, elev: "884m", detail: "11kV Grid + Battery + Self-Healing Mesh" },
+      { id: "S02", name: "S02 Ecospace Substation", type: "sub", ward: "Ecospace", lat: 12.9279, lng: 77.6815, elev: "884m", detail: "11kV Grid + Solar Mesh Hop H01" },
+      { id: "S03", name: "S03 Iblur Substation", type: "sub", ward: "Iblur", lat: 12.9218, lng: 77.6656, elev: "884m", detail: "11kV Grid + Solar Mesh Hop H02" },
+      { id: "S04", name: "S04 Agara Substation", type: "sub", ward: "Agara", lat: 12.9225, lng: 77.6487, elev: "884m", detail: "11kV Grid + V-HSR Dry Vault Uplink" },
+
+      // 12 Automated Sump Pumps across the 4 Wards
+      { id: "P01", name: "P01 Sump Pump (Drain D01)", type: "pump", ward: "Bellandur", lat: 12.9272, lng: 77.6745, elev: "878m", detail: "Auto-ON >=55% • Backup: P02 • Hydraulic Assist" },
+      { id: "P02", name: "P02 Sump Pump (Drain D03)", type: "pump", ward: "Bellandur", lat: 12.9251, lng: 77.6778, elev: "876m", detail: "Auto-ON >=55% • Backup: P01 • 0V Cutoff >=75%" },
+      { id: "P03", name: "P03 Sump Pump (Drain D05)", type: "pump", ward: "Bellandur", lat: 12.9242, lng: 77.6739, elev: "876m", detail: "Auto-ON >=55% • Backup: P04 • RCC FRAM Armed" },
+      { id: "P04", name: "P04 Sump Pump (Drain D07)", type: "pump", ward: "Ecospace", lat: 12.9290, lng: 77.6801, elev: "878m", detail: "Auto-ON >=55% • Backup: P03 • Hydraulic Turbine" },
+      { id: "P05", name: "P05 Sump Pump (Drain D09)", type: "pump", ward: "Ecospace", lat: 12.9271, lng: 77.6834, elev: "876m", detail: "Auto-ON >=55% • Backup: P06 • 0V Cutoff >=75%" },
+      { id: "P06", name: "P06 Sump Pump (Drain D11)", type: "pump", ward: "Ecospace", lat: 12.9262, lng: 77.6798, elev: "876m", detail: "Auto-ON >=55% • Backup: P05 • Polymer Casing" },
+      { id: "P07", name: "P07 Sump Pump (Drain D13)", type: "pump", ward: "Iblur", lat: 12.9230, lng: 77.6642, elev: "878m", detail: "Auto-ON >=55% • Backup: P08 • Hydraulic Assist" },
+      { id: "P08", name: "P08 Sump Pump (Drain D15)", type: "pump", ward: "Iblur", lat: 12.9209, lng: 77.6673, elev: "876m", detail: "Auto-ON >=55% • Backup: P07 • 0V Cutoff >=75%" },
+      { id: "P09", name: "P09 Sump Pump (Drain D17)", type: "pump", ward: "Iblur", lat: 12.9201, lng: 77.6638, elev: "876m", detail: "Auto-ON >=55% • Backup: P10 • RCC FRAM Armed" },
+      { id: "P10", name: "P10 Sump Pump (Drain D19)", type: "pump", ward: "Agara", lat: 12.9238, lng: 77.6475, elev: "878m", detail: "Auto-ON >=55% • Backup: P11 • Hydraulic Assist" },
+      { id: "P11", name: "P11 Sump Pump (Drain D21)", type: "pump", ward: "Agara", lat: 12.9216, lng: 77.6505, elev: "876m", detail: "Auto-ON >=55% • Backup: P10 • 0V Cutoff >=75%" },
+      { id: "P12", name: "P12 Sump Pump (Drain D23)", type: "pump", ward: "Agara", lat: 12.9208, lng: 77.6469, elev: "876m", detail: "Auto-ON >=55% • Backup: P11 • Polymer Casing" }
     ];
 
-    const map = L.map("map").setView([12.9260, 77.6762], 13);
+    function createPinIcon(type) {
+      if (type === "user") {
+        return L.divIcon({
+          className: "nx-pin-wrap",
+          iconSize: [38, 38],
+          iconAnchor: [19, 19],
+          html: `
+            <svg width="38" height="38" viewBox="0 0 38 38">
+              <circle class="nx-user-pulse" cx="19" cy="19" r="11" fill="#38bdf8" opacity="0.45"/>
+              <circle cx="19" cy="19" r="9" fill="#0284c7" stroke="#ffffff" stroke-width="3"/>
+              <circle cx="19" cy="19" r="3" fill="#ffffff"/>
+            </svg>`
+        });
+      }
+      if (type === "shelter") {
+        // Purple Teardrop Pin with House/Shield Symbol
+        return L.divIcon({
+          className: "nx-pin-wrap",
+          iconSize: [34, 42],
+          iconAnchor: [17, 41],
+          popupAnchor: [0, -36],
+          html: `
+            <svg width="34" height="42" viewBox="0 0 34 42">
+              <path d="M17 1C8.7 1 2 7.7 2 16c0 10.5 15 24.5 15 24.5S32 26.5 32 16C32 7.7 25.3 1 17 1z" fill="#9333ea" stroke="#ffffff" stroke-width="2"/>
+              <path d="M17 9l-7 6h2.2v6h9.6v-6H24l-7-6z" fill="#ffffff"/>
+            </svg>`
+        });
+      }
+      if (type === "sub") {
+        // Amber Teardrop Pin with Lightning Bolt
+        return L.divIcon({
+          className: "nx-pin-wrap",
+          iconSize: [32, 40],
+          iconAnchor: [16, 39],
+          popupAnchor: [0, -34],
+          html: `
+            <svg width="32" height="40" viewBox="0 0 32 40">
+              <path d="M16 1C8.3 1 2 7.3 2 15c0 9.8 14 23.5 14 23.5S30 24.8 30 15C30 7.3 23.7 1 16 1z" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+              <path d="M17.5 8L11 16.5h4.5L14.5 23 21 14.5h-4.5L17.5 8z" fill="#ffffff"/>
+            </svg>`
+        });
+      }
+      // Emerald Teardrop Pin with Water/Pump Drop
+      return L.divIcon({
+        className: "nx-pin-wrap",
+        iconSize: [28, 36],
+        iconAnchor: [14, 35],
+        popupAnchor: [0, -30],
+        html: `
+          <svg width="28" height="36" viewBox="0 0 28 36">
+            <path d="M14 1C7.4 1 2 6.4 2 13c0 8.5 12 21.5 12 21.5S26 21.5 26 13C26 6.4 20.6 1 14 1z" fill="#059669" stroke="#ffffff" stroke-width="1.8"/>
+            <path d="M14 7.5c-2.5 3.2-4 5-4 6.8a4 4 0 0 0 8 0c0-1.8-1.5-3.6-4-6.8z" fill="#ffffff"/>
+          </svg>`
+      });
+    }
+
+    const map = L.map("map", { zoomControl: true }).setView([12.9260, 77.6762], 14);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "&copy; OpenStreetMap contributors"
     }).addTo(map);
 
-    NEROX_NODES.forEach((n) => {
-      const color = n.type === "shelter" ? "#a855f7" : "#f59e0b";
-      L.circleMarker([n.lat, n.lng], {
-        radius: 9,
-        fillColor: color,
-        color: "#ffffff",
-        weight: 2,
-        fillOpacity: 0.9
-      })
-        .addTo(map)
-        .bindPopup(`<strong>${n.name}</strong><br>Elevation: ${n.elev}`);
+    const markersById = {};
+    const layerGroups = {
+      shelter: L.layerGroup().addTo(map),
+      sub: L.layerGroup().addTo(map),
+      pump: L.layerGroup().addTo(map)
+    };
+
+    NEROX_ASSETS.forEach((asset) => {
+      const marker = L.marker([asset.lat, asset.lng], { icon: createPinIcon(asset.type) })
+        .bindPopup(
+          `<div style="min-width:190px;">
+            <strong style="color:#38bdf8;font-size:14px;">${asset.name}</strong><br/>
+            <span style="color:#cbd5e1;font-size:12px;">Ward: ${asset.ward} • Elev: ${asset.elev}</span><br/>
+            <span style="color:#34d399;font-size:11px;">${asset.detail}</span>
+          </div>`
+        );
+      marker.addTo(layerGroups[asset.type]);
+      markersById[asset.id] = marker;
     });
 
     let userMarker = null;
     let accuracyCircle = null;
+    let shelterLine = null;
+    let pumpLine = null;
     let latestPos = null;
+    let nearestShelterObj = null;
+    let nearestPumpObj = null;
+    let nearestSubObj = null;
+    let activeFilter = "ALL";
 
     function haversineKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
@@ -162,6 +363,45 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
+    function focusAsset(assetId) {
+      const asset = NEROX_ASSETS.find((a) => a.id === assetId);
+      const marker = markersById[assetId];
+      if (!asset || !marker) return;
+      if (!map.hasLayer(layerGroups[asset.type])) {
+        map.addLayer(layerGroups[asset.type]);
+      }
+      map.flyTo([asset.lat, asset.lng], 16, { duration: 0.8 });
+      marker.openPopup();
+    }
+
+    function renderDirectory() {
+      const listEl = document.getElementById("assetList");
+      const items = NEROX_ASSETS
+        .filter((a) => activeFilter === "ALL" || a.type === activeFilter)
+        .map((a) => ({
+          ...a,
+          dist: latestPos ? haversineKm(latestPos.lat, latestPos.lng, a.lat, a.lng) : null
+        }))
+        .sort((a, b) => (a.dist !== null && b.dist !== null ? a.dist - b.dist : 0));
+
+      listEl.innerHTML = items
+        .map((a) => {
+          const badgeClass = a.type === "shelter" ? "b-shelter" : a.type === "sub" ? "b-sub" : "b-pump";
+          const badgeLabel = a.type === "shelter" ? "SHELTER" : a.type === "sub" ? "SUBSTATION" : "SUMP PUMP";
+          const distText = a.dist !== null ? ` • ${a.dist.toFixed(2)} km away` : "";
+          return `
+            <div class="asset-item" onclick="focusAsset('${a.id}')">
+              <div class="asset-top">
+                <span>${a.id} • ${a.ward}</span>
+                <span class="badge ${badgeClass}">${badgeLabel}</span>
+              </div>
+              <div class="asset-meta">${a.name} (${a.elev})${distText}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
     function updatePosition(lat, lng, accMeters, label) {
       latestPos = { lat, lng };
       document.getElementById("gpsStatus").textContent = label || "LIVE GPS LOCKED";
@@ -169,34 +409,100 @@
       document.getElementById("gpsAccuracy").textContent = `Accuracy: ±${Math.round(accMeters)} m`;
 
       if (!userMarker) {
-        userMarker = L.circleMarker([lat, lng], {
-          radius: 10,
+        userMarker = L.marker([lat, lng], { icon: createPinIcon("user"), zIndexOffset: 1000 })
+          .addTo(map)
+          .bindPopup("<strong>Your Live GPS Location</strong>");
+        accuracyCircle = L.circle([lat, lng], {
+          radius: accMeters,
+          color: "#38bdf8",
           fillColor: "#38bdf8",
-          color: "#ffffff",
-          weight: 3,
-          fillOpacity: 1
-        }).addTo(map).bindPopup("<strong>Your Live GPS Location</strong>");
-        accuracyCircle = L.circle([lat, lng], { radius: accMeters, color: "#38bdf8", fillOpacity: 0.12 }).addTo(map);
-        map.setView([lat, lng], 14);
+          fillOpacity: 0.12,
+          weight: 1.5
+        }).addTo(map);
+        map.setView([lat, lng], 15);
       } else {
         userMarker.setLatLng([lat, lng]);
         accuracyCircle.setLatLng([lat, lng]).setRadius(accMeters);
       }
 
-      const subs = NEROX_NODES.filter((n) => n.type === "sub")
-        .map((n) => ({ ...n, dist: haversineKm(lat, lng, n.lat, n.lng) }))
-        .sort((a, b) => a.dist - b.dist);
+      const byType = (t) =>
+        NEROX_ASSETS.filter((a) => a.type === t)
+          .map((a) => ({ ...a, dist: haversineKm(lat, lng, a.lat, a.lng) }))
+          .sort((a, b) => a.dist - b.dist);
 
-      const shelters = NEROX_NODES.filter((n) => n.type === "shelter")
-        .map((n) => ({ ...n, dist: haversineKm(lat, lng, n.lat, n.lng) }))
-        .sort((a, b) => a.dist - b.dist);
+      nearestShelterObj = byType("shelter")[0];
+      nearestPumpObj = byType("pump")[0];
+      nearestSubObj = byType("sub")[0];
 
-      document.getElementById("nearestSub").textContent = subs[0].id;
-      document.getElementById("nearestSubDist").textContent = `${subs[0].name} (${subs[0].dist.toFixed(2)} km away)`;
+      document.getElementById("nearestShelter").textContent = `${nearestShelterObj.id} (${nearestShelterObj.elev})`;
+      document.getElementById("nearestShelterDist").textContent = `${nearestShelterObj.name} • ${nearestShelterObj.dist.toFixed(2)} km`;
 
-      document.getElementById("nearestShelter").textContent = `${shelters[0].id} (${shelters[0].elev})`;
-      document.getElementById("nearestShelterDist").textContent = `${shelters[0].name} • ${shelters[0].dist.toFixed(2)} km away`;
+      document.getElementById("nearestPump").textContent = `${nearestPumpObj.id} (${nearestPumpObj.ward})`;
+      document.getElementById("nearestPumpDist").textContent = `${nearestPumpObj.name} • ${nearestPumpObj.dist.toFixed(2)} km`;
+
+      document.getElementById("nearestSub").textContent = `${nearestSubObj.id} (${nearestSubObj.ward})`;
+      document.getElementById("nearestSubDist").textContent = `${nearestSubObj.name} • ${nearestSubObj.dist.toFixed(2)} km`;
+
+      // Draw dashed routing lines from user GPS to nearest shelter (purple) and nearest pump (emerald)
+      if (shelterLine) map.removeLayer(shelterLine);
+      if (pumpLine) map.removeLayer(pumpLine);
+
+      shelterLine = L.polyline(
+        [[lat, lng], [nearestShelterObj.lat, nearestShelterObj.lng]],
+        { color: "#c084fc", weight: 3, dashArray: "6, 6", opacity: 0.85 }
+      ).addTo(map);
+
+      pumpLine = L.polyline(
+        [[lat, lng], [nearestPumpObj.lat, nearestPumpObj.lng]],
+        { color: "#34d399", weight: 2.5, dashArray: "4, 6", opacity: 0.85 }
+      ).addTo(map);
+
+      renderDirectory();
     }
+
+    // Filter chips
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeFilter = chip.dataset.filter;
+
+        Object.entries(layerGroups).forEach(([type, group]) => {
+          if (activeFilter === "ALL" || activeFilter === type) {
+            if (!map.hasLayer(group)) map.addLayer(group);
+          } else if (map.hasLayer(group)) {
+            map.removeLayer(group);
+          }
+        });
+        renderDirectory();
+      });
+    });
+
+    // Quick-zoom buttons & KPI card clicks
+    document.getElementById("locateBtn").addEventListener("click", () => {
+      if (latestPos) map.flyTo([latestPos.lat, latestPos.lng], 16, { duration: 0.7 });
+    });
+    document.getElementById("zoomNearestShelterBtn").addEventListener("click", () => {
+      if (nearestShelterObj) focusAsset(nearestShelterObj.id);
+    });
+    document.getElementById("zoomNearestPumpBtn").addEventListener("click", () => {
+      if (nearestPumpObj) focusAsset(nearestPumpObj.id);
+    });
+    document.getElementById("cardNearestShelter").addEventListener("click", () => {
+      if (nearestShelterObj) focusAsset(nearestShelterObj.id);
+    });
+    document.getElementById("cardNearestPump").addEventListener("click", () => {
+      if (nearestPumpObj) focusAsset(nearestPumpObj.id);
+    });
+    document.getElementById("cardNearestSub").addEventListener("click", () => {
+      if (nearestSubObj) focusAsset(nearestSubObj.id);
+    });
+    document.getElementById("simBellandurBtn").addEventListener("click", () => {
+      updatePosition(12.9265, 77.6778, 12, "SIMULATED BELLANDUR GPS");
+      map.flyTo([12.9265, 77.6778], 15, { duration: 0.7 });
+    });
+
+    renderDirectory();
 
     if ("geolocation" in navigator) {
       navigator.geolocation.watchPosition(
@@ -205,20 +511,11 @@
         },
         (err) => {
           document.getElementById("gpsStatus").textContent = "GPS Permission Blocked";
-          document.getElementById("gpsAccuracy").textContent = err.message + " — click 'Simulate Bellandur Field Unit' to test.";
+          document.getElementById("gpsAccuracy").textContent = err.message + " — click 'Simulate Field GPS' to test.";
         },
         { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
       );
     }
-
-    document.getElementById("locateBtn").addEventListener("click", () => {
-      if (latestPos) map.setView([latestPos.lat, latestPos.lng], 15);
-    });
-
-    document.getElementById("simBellandurBtn").addEventListener("click", () => {
-      updatePosition(12.9265, 77.6778, 12, "SIMULATED BELLANDUR GPS");
-      map.setView([12.9265, 77.6778], 14);
-    });
   </script>
 </body>
 </html>
