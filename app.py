@@ -94,10 +94,12 @@ def init_db() -> None:
                 );
                 """
             )
-            defaults = [
-                ("admin", "nerox2026", "admin", "Cmdr. Aarav Rao (City Ops Admin)", "All Wards"),
-                ("citizen", "floodwatch2026", "user", "Meera Nair (Bellandur Resident)", "Bellandur"),
-            ]
+           defaults = [
+    ("ridhima", "1234", "admin", "Ridhima (City Ops Admin)", "All Wards"),
+    ("raghvi", "1234", "admin", "Raghvi (City Ops Admin)", "All Wards"),
+    ("pritika", "1234", "admin", "Pritika (City Ops Admin)", "All Wards"),
+    ("citizen", "floodwatch2026", "user", "Meera Nair (Bellandur Resident)", "Bellandur"),
+]
             for uname, pwd, role, dname, ward in defaults:
                 existing = conn.execute("SELECT username FROM users WHERE username = ?", (uname,)).fetchone()
                 if not existing:
@@ -1343,9 +1345,9 @@ def login(req: LoginRequest) -> Dict[str, Any]:
         conn = get_db()
         try:
             row = conn.execute(
-                "SELECT username, password_hash, salt, role, display_name, ward FROM users WHERE username = ?",
-                (req.username.strip(),),
-            ).fetchone()
+    "SELECT username, password_hash, salt, role, display_name, ward FROM users WHERE username = ?",
+    (req.username.strip().lower(),),
+).fetchone()
             if not row or not hmac.compare_digest(_hash_password(req.password, row["salt"]), row["password_hash"]):
                 raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid username or password")
 
@@ -1536,7 +1538,7 @@ def create_demo_session(mode: str = "judge") -> Dict[str, Any]:
     """One-click judge/citizen live demo session endpoint for direct URLs (?demo=judge or ?demo=citizen)."""
     if os.environ.get("NEROX_ALLOW_DEMO_LINK", "1") != "1":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Demo links disabled")
-    target_username = "citizen" if mode == "citizen" else "admin"
+   target_username = "citizen" if mode == "citizen" else "ridhima"
     with _db_lock:
         conn = get_db()
         try:
