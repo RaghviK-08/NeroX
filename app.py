@@ -22,10 +22,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
+from google import genai
+from google.genai import types
 from pydantic import BaseModel, Field
+
+load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
@@ -89,7 +94,6 @@ def init_db() -> None:
                 );
                 """
             )
-            # Seed default admin and citizen accounts if absent
             defaults = [
                 ("ridhima", "1234", "admin", "Ridhima (City Ops Admin)", "All Wards"),
                 ("raghvi", "1234", "admin", "Raghvi (City Ops Admin)", "All Wards"),
@@ -136,6 +140,32 @@ class TriggerActionRequest(BaseModel):
     action: str
 
 
+class CityBrainRequest(BaseModel):
+    user_prompt: str = (
+        "Analyze current grid status, predict cascade risks, reconstruct recovery path, and red-team weak points."
+    )
+    telemetry: Dict[str, Any] = Field(default_factory=dict)
+
+
+class SimulatedTriggers(BaseModel):
+    rain_mm_hr: float = Field(description="Suggested rain rate in mm/hr.")
+    water_level_pct: float = Field(description="Suggested peak drain water %.")
+    seismic_g: float = Field(description="Suggested PGA tremor in g.")
+    jam_pump: bool = Field(description="True if scenario implies a pump failure.")
+    cut_power: bool = Field(description="True if scenario implies grid blackout.")
+
+
+class UnifiedCityBrainResponse(BaseModel):
+    source: str
+    cascade_forecast: str
+    simulated_triggers: SimulatedTriggers
+    city_ops_actions: List[str]
+    citizen_advisory: str
+    forensic_recovery_plan: str
+    red_team_bottleneck: str
+    red_team_upgrade: str
+
+
 def _get_session(authorization: Optional[str] = Header(default=None)) -> Dict[str, Any]:
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required")
@@ -170,8 +200,8 @@ WARD_NAMES = {
     "S04": "Agara",
 }
 
-SAFETY_WATER_THRESHOLD = 55.0   # >= 55%: auto-pumping engages
-CRITICAL_WATER_THRESHOLD = 75.0 # >= 75%: street wire cut to 0V + full emergency pump + threat alert
+SAFETY_WATER_THRESHOLD = 55.0
+CRITICAL_WATER_THRESHOLD = 75.0
 
 
 def _now_iso() -> str:
@@ -192,8 +222,8 @@ class GridPulseSimulation:
         with self.lock:
             self.step_num = 1
             self.sim_clock = time.monotonic()
-            self.system_mode = "NORMAL"  # NORMAL, ALERT, EMERGENCY, WIPEOUT, RECOVERING
-            self.scada_link = "NORMAL"   # NORMAL, OFFLINE (MESH)
+            self.system_mode = "NORMAL"
+            self.scada_link = "NORMAL"
             self.cloud_online = True
             self.power_grid_online = True
             self.rain_mm_hr = 14.0
@@ -209,7 +239,6 @@ class GridPulseSimulation:
             )
             self.naive_comparison_note: Optional[str] = None
 
-            # Counters matching screenshots + enhanced resilience metrics
             self.electrocutions_stopped = 0
             self.power_freed_kw = 0
             self.jammed_switches = 0
@@ -229,7 +258,6 @@ class GridPulseSimulation:
             self.threat_alerts: List[Dict[str, Any]] = []
             self.flood_news: List[Dict[str, Any]] = []
 
-            # Dry-Zone Backup Towers (Safe High Ground - Never Floods)
             self.dry_vaults: Dict[str, Dict[str, Any]] = {
                 "V-ORR": {
                     "id": "V-ORR",
@@ -273,7 +301,6 @@ class GridPulseSimulation:
                 },
             }
 
-            # High-Elevation Solar Nodes (Solar Powered Mesh Repeaters)
             self.solar_nodes: Dict[str, Dict[str, Any]] = {
                 "H01": {
                     "id": "H01",
@@ -319,7 +346,6 @@ class GridPulseSimulation:
                 },
             }
 
-            # 4 Substations
             sub_coords = {
                 "S01": (150, 150),
                 "S02": (360, 175),
@@ -339,7 +365,7 @@ class GridPulseSimulation:
                     "battery_pct": 96.0,
                     "hydraulic_kw": 0.0,
                     "power_source": "11kV Grid + Battery",
-                    "status": "ONLINE",  # ONLINE, BATTERY_MESH, RECOVERING, RECOVERED, DEAD
+                    "status": "ONLINE",
                     "x": sx,
                     "y": sy,
                     "polymer_health": 100.0,
@@ -358,7 +384,6 @@ class GridPulseSimulation:
                     "recovery_method": "Primary Grid",
                 }
 
-            # 24 Storm Drain Low-Elevation Nodes (6 per substation)
             self.drains: Dict[str, Dict[str, Any]] = {}
             for s_idx, sid in enumerate(["S01", "S02", "S03", "S04"]):
                 base_x = sub_coords[sid][0]
@@ -381,11 +406,11 @@ class GridPulseSimulation:
                         "street_wire_volts": 230,
                         "hydraulic_kw": 0.0,
                         "power_source": "Grid + Hydraulic Micro-Turbine",
-                        "status": "ONLINE",  # ONLINE, PUMPING, MESH_REROUTED, POLYMER_HEALING, FRAM_LAST_RESORT, RECOVERING, RECOVERED, DEAD
+                        "status": "ONLINE",
                         "x": dx,
                         "y": dy,
                         "polymer_health": 100.0,
-                        "polymer_state": "INTACT",  # INTACT, AUTO_HEALING, HEALED, DAMAGED
+                        "polymer_state": "INTACT",
                         "fram_ok": True,
                         "fram_crushed": False,
                         "fram_rcc_shield": "Underground RCC + Alumina Thermal Core",
@@ -401,7 +426,6 @@ class GridPulseSimulation:
                         "recovery_method": "Substation Uplink",
                     }
 
-            # 12 Sump Pumps (paired to odd drains D01, D03, D05 ... D23)
             self.pumps: List[Dict[str, Any]] = []
             for idx in range(12):
                 pid = f"P{idx + 1:02d}"
@@ -425,7 +449,6 @@ class GridPulseSimulation:
                     }
                 )
 
-            # Seed initial logs & citizen updates
             self._seed_initial_history(clear_wal=clear_wal)
             self._recompute_mesh_routes()
 
@@ -522,7 +545,6 @@ class GridPulseSimulation:
 
     def _push_threat_alert(self, alert_type: str, severity: str, title: str, message: str, ward: str) -> None:
         alert_id = f"ALT-{1000 + len(self.threat_alerts) + 1}"
-        # Avoid duplicate consecutive identical alerts
         if self.threat_alerts and self.threat_alerts[0]["title"] == title and self.threat_alerts[0]["active"]:
             self.threat_alerts[0]["message"] = message
             self.threat_alerts[0]["timestamp"] = _now_iso()
@@ -541,7 +563,6 @@ class GridPulseSimulation:
             },
         )
         self.threat_alerts = self.threat_alerts[:20]
-        # Also publish a matching citizen news update
         self.flood_news.insert(
             0,
             {
@@ -583,14 +604,12 @@ class GridPulseSimulation:
                     node["polymer_state"] = "HEALED"
 
     def _recompute_mesh_routes(self) -> None:
-        """Self-healing RF mesh routing around dead substations & drains."""
         reroutes = 0
         for sid, sub in self.substations.items():
             if sub["status"] == "DEAD":
                 sub["mesh_status"] = "OFFLINE"
                 sub["mesh_route"] = []
             else:
-                # Prefer nearest high-elevation solar node then dry vault
                 solar_hop = "H01" if sid in ("S01", "S02") else "H02"
                 vault_hop = "V-ORR" if sid in ("S01", "S02") else "V-HSR"
                 if self.solar_nodes[solar_hop]["status"] != "DEAD":
@@ -612,7 +631,6 @@ class GridPulseSimulation:
                 drain["mesh_route"] = [did, sid] + sub["mesh_route"][1:]
                 drain["mesh_status"] = "DIRECT" if self.cloud_online else "MESH_EDGE"
             else:
-                # Self-healing mesh: find an alive neighbor drain, live substation, or high-elevation solar node
                 neighbor = self._find_alive_mesh_hop(did)
                 solar_hop = "H01" if sid in ("S01", "S02") else "H02"
                 vault_hop = "V-ORR" if sid in ("S01", "S02") else "V-HSR"
@@ -647,7 +665,6 @@ class GridPulseSimulation:
         return best_id
 
     def _run_polymer_self_healing(self) -> None:
-        """Nanomaterial & self-healing polymers autonomously repair structural damage."""
         all_nodes: List[Dict[str, Any]] = (
             list(self.substations.values()) + list(self.drains.values()) + list(self.solar_nodes.values())
         )
@@ -669,33 +686,22 @@ class GridPulseSimulation:
                                 node["recovery_progress"] = 100.0
 
     def _update_power_and_pumps(self) -> None:
-        """
-        1. High-elevation nodes run on Solar PV + Battery.
-        2. Low-elevation nodes harvest Hydraulic Pressure from floodwaters (>=40% water).
-        3. As soon as water rises above safety threshold (>=55%), pumps auto-engage!
-        4. At >=75% water, street wires drop to 0V SAFE CUTOFF to stop electrocutions.
-        """
-        # High-elevation solar generation
         for hnode in self.solar_nodes.values():
             if hnode["status"] != "DEAD":
                 hnode["solar_kw"] = round(10.5 + random.uniform(0.5, 2.5), 1)
                 hnode["battery_pct"] = min(100.0, round(hnode["battery_pct"] + 0.4, 1))
                 self.solar_energy_kwh = round(self.solar_energy_kwh + hnode["solar_kw"] * (15 / 3600), 3)
 
-        # Low-elevation hydraulic harvesting + water inflow
         for drain in self.drains.values():
             if drain["status"] == "DEAD":
-                # Underground RCC FRAM continues logging last-resort telemetry
                 if drain["fram_ok"] and not drain["fram_crushed"]:
                     drain["fram_records"] += 1
                     drain["water_level"] = min(98.0, round(drain["water_level"] + self.rain_mm_hr * 0.04, 1))
                 continue
 
-            # Natural rain inflow
             inflow = (self.rain_mm_hr / 100.0) * random.uniform(1.1, 2.2)
             drain["water_level"] = min(99.0, round(drain["water_level"] + inflow, 1))
 
-            # Hydraulic pressure micro-turbine power when floodwater flows >= 40%
             if drain["water_level"] >= 40.0:
                 hyd_kw = round((drain["water_level"] - 35.0) * 0.085, 2)
                 drain["hydraulic_kw"] = hyd_kw
@@ -708,7 +714,6 @@ class GridPulseSimulation:
                 drain["hydraulic_kw"] = 0.0
                 drain["power_source"] = "Grid + Battery" if self.power_grid_online else "Mesh Battery"
 
-            # Cut street wires at >=75% flood surge to prevent electrocution
             if drain["water_level"] >= CRITICAL_WATER_THRESHOLD:
                 if drain["street_wire_volts"] != 0:
                     drain["street_wire_volts"] = 0
@@ -727,7 +732,6 @@ class GridPulseSimulation:
                 else:
                     drain["street_wire_volts"] = 0
 
-        # Evaluate Sump Pumps (auto-start when water >= 55% safety level, staggered max 2 per sub unless hydraulic bypass)
         active_per_sub: Dict[str, int] = {"S01": 0, "S02": 0, "S03": 0, "S04": 0}
         pump_map = {p["id"]: p for p in self.pumps}
 
@@ -748,7 +752,6 @@ class GridPulseSimulation:
                 pump["decision"] = f"JAMMED (>18A) -> Shifted to {partner['id']}"
                 continue
 
-            # Determine if this pump should run: water >= safety threshold OR partner is jammed & its drain >= 55%
             partner_drain = self.drains[partner["drain"]]
             needs_pump = drain["water_level"] >= SAFETY_WATER_THRESHOLD or (
                 partner["jammed"] and partner_drain["water_level"] >= SAFETY_WATER_THRESHOLD
@@ -771,7 +774,6 @@ class GridPulseSimulation:
                         if not partner["jammed"]
                         else f"BYPASS ACTIVE (Covering {partner['id']})"
                     )
-                    # Pump drains water down
                     drain["water_level"] = max(18.0, round(drain["water_level"] - random.uniform(4.5, 7.2), 1))
                     if drain["status"] not in ("RECOVERING", "RECOVERED"):
                         drain["status"] = "PUMPING"
@@ -786,7 +788,6 @@ class GridPulseSimulation:
                     drain["status"] = "ONLINE"
                 pump["decision"] = "Standby"
 
-        # Substation battery / hydraulic / recovery updates
         for sid, sub in self.substations.items():
             sub_drains = [d for d in self.drains.values() if d["substation"] == sid]
             sub["hydraulic_kw"] = round(sum(d["hydraulic_kw"] for d in sub_drains), 2)
@@ -808,7 +809,6 @@ class GridPulseSimulation:
                 if sub["status"] == "BATTERY_MESH":
                     sub["status"] = "ONLINE"
 
-        # Check ward-wide water rise alert
         max_water = max(d["water_level"] for d in self.drains.values())
         flooded_count = sum(1 for d in self.drains.values() if d["water_level"] >= CRITICAL_WATER_THRESHOLD)
         if flooded_count >= 2:
@@ -838,7 +838,6 @@ class GridPulseSimulation:
         else:
             self.saved_locally_waiting += 1
             self.bmtc_bus_buffer += 1
-            # Generate XOR backup shard to dry vault
             vault = "V-ORR" if len(self.xor_pairs) % 2 == 0 else "V-HSR"
             self.xor_pairs.insert(
                 0,
@@ -865,7 +864,6 @@ class GridPulseSimulation:
             self._update_power_and_pumps()
             self._run_polymer_self_healing()
 
-            # If recovering mode is active, advance per-node recovery progress
             if self.system_mode == "RECOVERING":
                 for sub in self.substations.values():
                     self._advance_recovery_node(
@@ -895,7 +893,6 @@ class GridPulseSimulation:
 
             self._recompute_mesh_routes()
 
-            # Periodic telemetry log
             if self.step_num % 2 == 0:
                 alive_drains = [d for d in self.drains.values() if d["status"] != "DEAD"]
                 if alive_drains:
@@ -938,7 +935,7 @@ class GridPulseSimulation:
                 self.rain_mm_hr = 68.0
                 self.water_inflow_kl_min = 94.6
                 self.system_mode = "EMERGENCY"
-                for idx, drain in enumerate(self.drains.values()):
+                for drain in self.drains.values():
                     if drain["status"] != "DEAD":
                         drain["water_level"] = round(random.uniform(76.0, 91.0), 1)
                 self._update_power_and_pumps()
@@ -1130,14 +1127,12 @@ class GridPulseSimulation:
                 self.seismic_pga_g = 0.01
                 self.system_mode = "RECOVERING"
 
-                # Unjam pumps and flush local waiting logs
                 for p in self.pumps:
                     p["jammed"] = False
                 uploaded = self.saved_locally_waiting
                 self.saved_locally_waiting = 0
                 self.verified_in_cloud += max(1, uploaded)
 
-                # Start/complete recovery timer for every down node
                 now = time.time()
                 for node in list(self.substations.values()) + list(self.drains.values()):
                     node["fram_crushed"] = False
@@ -1227,12 +1222,8 @@ class GridPulseSimulation:
                 1 for n in list(self.substations.values()) + list(self.drains.values())
                 if n["status"] in ("DEAD", "FRAM_LAST_RESORT")
             )
-            healing_nodes = sum(
-                1 for n in all_nodes if n["polymer_state"] == "AUTO_HEALING"
-            )
-            recovered_nodes = sum(
-                1 for n in all_nodes if n["status"] == "RECOVERED"
-            )
+            healing_nodes = sum(1 for n in all_nodes if n["polymer_state"] == "AUTO_HEALING")
+            recovered_nodes = sum(1 for n in all_nodes if n["status"] == "RECOVERED")
 
             return {
                 "step_num": self.step_num,
@@ -1282,7 +1273,6 @@ class GridPulseSimulation:
             }
 
     def get_user_snapshot(self, user_ward: str = "Bellandur") -> Dict[str, Any]:
-        """Citizen-only view: strictly threat alerts, flood updates/news, and public safety level."""
         with self.lock:
             avg_water = round(sum(d["water_level"] for d in self.drains.values()) / len(self.drains), 1)
             max_water = round(max(d["water_level"] for d in self.drains.values()), 1)
@@ -1342,7 +1332,7 @@ def on_shutdown() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Routes: Auth, Citizen Portal, Admin Command Center
+# Routes: Auth, Citizen Portal, Admin Command Center & AI Co-Pilot
 # ---------------------------------------------------------------------------
 @app.get("/", response_class=HTMLResponse)
 def index() -> FileResponse:
@@ -1449,6 +1439,99 @@ def admin_broadcast(req: BroadcastNewsRequest, _: Dict[str, Any] = Depends(_requ
     with sim.lock:
         sim._push_threat_alert("FLOOD", req.severity.upper(), req.title, req.message, req.ward)
         return {"status": "broadcast_sent", "state": sim.get_admin_snapshot()}
+
+
+@app.post("/api/city-brain", response_model=UnifiedCityBrainResponse)
+def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
+    with sim.lock:
+        max_water = round(max((d["water_level"] for d in sim.drains.values()), default=32.0), 1)
+        jammed_count = sum(1 for p in sim.pumps if p["jammed"])
+        running_pumps = sum(1 for p in sim.pumps if p["running"])
+        live_snap = {
+            "step_num": sim.step_num,
+            "system_mode": sim.system_mode,
+            "scada_link": sim.scada_link,
+            "power_grid_online": sim.power_grid_online,
+            "cloud_online": sim.cloud_online,
+            "rain_mm_hr": sim.rain_mm_hr,
+            "peak_water_pct": max_water,
+            "seismic_mag": sim.seismic_mag,
+            "seismic_pga_g": sim.seismic_pga_g,
+            "running_pumps": running_pumps,
+            "jammed_pumps": jammed_count,
+            "bmtc_bus_buffer": sim.bmtc_bus_buffer,
+            "bmtc_bus_deliveries": sim.bmtc_bus_deliveries,
+            "last_event_banner": sim.last_event_banner,
+            "client_hint": req.telemetry,
+        }
+
+    rain = float(live_snap["rain_mm_hr"])
+    water = float(live_snap["peak_water_pct"])
+    seismic_g = float(live_snap["seismic_pga_g"])
+
+    fallback = UnifiedCityBrainResponse(
+        source="deterministic-fallback",
+        cascade_forecast=(
+            f"Step #{live_snap['step_num']} ({live_snap['system_mode']}): Rain {rain} mm/hr, "
+            f"peak drain {water}%, PGA {seismic_g}g. Pumps auto-engage >=55% and street lines cut to 0V >=75%."
+        ),
+        simulated_triggers=SimulatedTriggers(
+            rain_mm_hr=max(rain, 65.0) if "cloudburst" in req.user_prompt.lower() or "flood" in req.user_prompt.lower() else rain,
+            water_level_pct=max(water, 78.0) if "cloudburst" in req.user_prompt.lower() or "flood" in req.user_prompt.lower() else water,
+            seismic_g=max(seismic_g, 0.24) if "quake" in req.user_prompt.lower() or "seismic" in req.user_prompt.lower() or "5.4" in req.user_prompt.lower() else seismic_g,
+            jam_pump=bool(jammed_count > 0 or "pump" in req.user_prompt.lower()),
+            cut_power=bool(not live_snap["power_grid_online"] or "blackout" in req.user_prompt.lower() or "power" in req.user_prompt.lower()),
+        ),
+        city_ops_actions=[
+            f"Verify auto-pumping (>=55%) and 0V street cutoff (>=75%); {running_pumps} pumps running, {jammed_count} jammed.",
+            "Check solar nodes H01/H02, low-elevation hydraulic generation, and mesh reroutes around S01-S04.",
+        ],
+        citizen_advisory=(
+            "Avoid flooded roads, underpasses, and downed cables. Dry-zone high-ground hubs V-ORR (924m) and V-HSR (921m) are available if alerts escalate."
+        ),
+        forensic_recovery_plan=(
+            "Preserve local events in SQLite WAL + underground RCC heat-resistant FRAM, rebuild missing shards via Dry-Vault XOR + BMTC bus mule, and verify zero-gap SHA-256."
+        ),
+        red_team_bottleneck=(
+            "Adjacent low-elevation drain/substation loss before BMTC bus mule upload increases reliance on XOR shard reconstruction and polymer healing."
+        ),
+        red_team_upgrade=(
+            "Trigger pre-emptive load shedding and drone FRAM harvesting whenever rainfall exceeds 45 mm/hr or PGA rises above 0.15g."
+        ),
+    )
+
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        return fallback
+
+    prompt = (
+        f"Operator Request: {req.user_prompt}\n"
+        f"Live NeroX Telemetry: {json.dumps(live_snap)}\n\n"
+        "Return structured JSON covering: cascade_forecast, simulated_triggers, "
+        "city_ops_actions, citizen_advisory, forensic_recovery_plan, red_team_bottleneck, and red_team_upgrade."
+    )
+
+    try:
+        client = genai.Client(api_key=api_key)
+        res = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=(
+                    "You are NeroX City Brain's resilience co-pilot for Bellandur, Ecospace, Iblur, and Agara. "
+                    "Ground every statement in the provided live telemetry and NeroX thresholds (>=55% pump ON, >=75% 0V cutoff, V-ORR/V-HSR shelters)."
+                ),
+                response_mime_type="application/json",
+                response_schema=UnifiedCityBrainResponse,
+                temperature=0.35,
+            ),
+        )
+        parsed = UnifiedCityBrainResponse.model_validate_json(res.text)
+        parsed.source = "gemini-2.5-flash"
+        return parsed
+    except Exception as exc:
+        print("GEMINI_CITY_BRAIN_ERROR:", repr(exc), flush=True)
+        return fallback
 
 
 @app.post("/api/demo/session")
