@@ -22,10 +22,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
+from google import genai
+from google.genai import types
 from pydantic import BaseModel, Field
+
+load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
@@ -89,7 +94,6 @@ def init_db() -> None:
                 );
                 """
             )
-            # Seed default admin and citizen accounts if absent
             defaults = [
                 ("admin", "nerox2026", "admin", "Cmdr. Aarav Rao (City Ops Admin)", "All Wards"),
                 ("citizen", "floodwatch2026", "user", "Meera Nair (Bellandur Resident)", "Bellandur"),
@@ -134,6 +138,32 @@ class TriggerActionRequest(BaseModel):
     action: str
 
 
+class CityBrainRequest(BaseModel):
+    user_prompt: str = (
+        "Analyze current grid status, predict cascade risks, reconstruct recovery path, and red-team weak points."
+    )
+    telemetry: Dict[str, Any] = Field(default_factory=dict)
+
+
+class SimulatedTriggers(BaseModel):
+    rain_mm_hr: float = Field(description="Suggested rain rate in mm/hr.")
+    water_level_pct: float = Field(description="Suggested peak drain water %.")
+    seismic_g: float = Field(description="Suggested PGA tremor in g.")
+    jam_pump: bool = Field(description="True if scenario implies a pump failure.")
+    cut_power: bool = Field(description="True if scenario implies grid blackout.")
+
+
+class UnifiedCityBrainResponse(BaseModel):
+    source: str
+    cascade_forecast: str
+    simulated_triggers: SimulatedTriggers
+    city_ops_actions: List[str]
+    citizen_advisory: str
+    forensic_recovery_plan: str
+    red_team_bottleneck: str
+    red_team_upgrade: str
+
+
 def _get_session(authorization: Optional[str] = Header(default=None)) -> Dict[str, Any]:
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required")
@@ -168,8 +198,8 @@ WARD_NAMES = {
     "S04": "Agara",
 }
 
-SAFETY_WATER_THRESHOLD = 55.0   # >= 55%: auto-pumping engages
-CRITICAL_WATER_THRESHOLD = 75.0 # >= 75%: street wire cut to 0V + full emergency pump + threat alert
+SAFETY_WATER_THRESHOLD = 55.0
+CRITICAL_WATER_THRESHOLD = 75.0
 
 
 def _now_iso() -> str:
@@ -190,8 +220,8 @@ class GridPulseSimulation:
         with self.lock:
             self.step_num = 1
             self.sim_clock = time.monotonic()
-            self.system_mode = "NORMAL"  # NORMAL, ALERT, EMERGENCY, WIPEOUT, RECOVERING
-            self.scada_link = "NORMAL"   # NORMAL, OFFLINE (MESH)
+            self.system_mode = "NORMAL"
+            self.scada_link = "NORMAL"
             self.cloud_online = True
             self.power_grid_online = True
             self.rain_mm_hr = 14.0
@@ -207,7 +237,6 @@ class GridPulseSimulation:
             )
             self.naive_comparison_note: Optional[str] = None
 
-            # Counters matching screenshots + enhanced resilience metrics
             self.electrocutions_stopped = 0
             self.power_freed_kw = 0
             self.jammed_switches = 0
@@ -227,7 +256,6 @@ class GridPulseSimulation:
             self.threat_alerts: List[Dict[str, Any]] = []
             self.flood_news: List[Dict[str, Any]] = []
 
-            # Dry-Zone Backup Towers (Safe High Ground - Never Floods)
             self.dry_vaults: Dict[str, Dict[str, Any]] = {
                 "V-ORR": {
                     "id": "V-ORR",
@@ -271,7 +299,6 @@ class GridPulseSimulation:
                 },
             }
 
-            # High-Elevation Solar Nodes (Solar Powered Mesh Repeaters)
             self.solar_nodes: Dict[str, Dict[str, Any]] = {
                 "H01": {
                     "id": "H01",
@@ -317,7 +344,6 @@ class GridPulseSimulation:
                 },
             }
 
-            # 4 Substations
             sub_coords = {
                 "S01": (150, 150),
                 "S02": (360, 175),
@@ -337,7 +363,7 @@ class GridPulseSimulation:
                     "battery_pct": 96.0,
                     "hydraulic_kw": 0.0,
                     "power_source": "11kV Grid + Battery",
-                    "status": "ONLINE",  # ONLINE, BATTERY_MESH, RECOVERING, RECOVERED, DEAD
+                    "status": "ONLINE",
                     "x": sx,
                     "y": sy,
                     "polymer_health": 100.0,
@@ -356,7 +382,6 @@ class GridPulseSimulation:
                     "recovery_method": "Primary Grid",
                 }
 
-            # 24 Storm Drain Low-Elevation Nodes (6 per substation)
             self.drains: Dict[str, Dict[str, Any]] = {}
             for s_idx, sid in enumerate(["S01", "S02", "S03", "S04"]):
                 base_x = sub_coords[sid][0]
@@ -379,11 +404,11 @@ class GridPulseSimulation:
                         "street_wire_volts": 230,
                         "hydraulic_kw": 0.0,
                         "power_source": "Grid + Hydraulic Micro-Turbine",
-                        "status": "ONLINE",  # ONLINE, PUMPING, MESH_REROUTED, POLYMER_HEALING, FRAM_LAST_RESORT, RECOVERING, RECOVERED, DEAD
+                        "status": "ONLINE",
                         "x": dx,
                         "y": dy,
                         "polymer_health": 100.0,
-                        "polymer_state": "INTACT",  # INTACT, AUTO_HEALING, HEALED, DAMAGED
+                        "polymer_state": "INTACT",
                         "fram_ok": True,
                         "fram_crushed": False,
                         "fram_rcc_shield": "Underground RCC + Alumina Thermal Core",
@@ -399,7 +424,6 @@ class GridPulseSimulation:
                         "recovery_method": "Substation Uplink",
                     }
 
-            # 12 Sump Pumps (paired to odd drains D01, D03, D05 ... D23)
             self.pumps: List[Dict[str, Any]] = []
             for idx in range(12):
                 pid = f"P{idx + 1:02d}"
@@ -420,1065 +444,3 @@ class GridPulseSimulation:
                         "running": False,
                         "power_source": "Grid",
                         "decision": "Standby",
-                    }
-                )
-
-            # Seed initial logs & citizen updates
-            self._seed_initial_history(clear_wal=clear_wal)
-            self._recompute_mesh_routes()
-
-    def _seed_initial_history(self, clear_wal: bool) -> None:
-        if clear_wal:
-            with _db_lock:
-                conn = get_db()
-                try:
-                    conn.execute("DELETE FROM wal_events")
-                    conn.commit()
-                finally:
-                    conn.close()
-
-        for i in range(1, 5):
-            did = f"D{i * 2:02d}"
-            ev = self._make_event(did, "LIVE INTERNET", "Drain sensor + RCC FRAM heartbeat verified", "CLOUD")
-            self.cloud_logs.insert(0, ev)
-            self.local_logs.insert(0, {**ev, "layer": "SAVED"})
-
-        self.xor_pairs = [
-            {
-                "pair_id": 1,
-                "vault": "V-ORR",
-                "formula": "S01#4 ^ V-ORR#5 (248 bytes)",
-                "status": "READY",
-            },
-            {
-                "pair_id": 2,
-                "vault": "V-HSR",
-                "formula": "S03#8 ^ V-HSR#9 (252 bytes)",
-                "status": "READY",
-            },
-        ]
-
-        self.threat_alerts = [
-            {
-                "id": "ALT-1001",
-                "type": "SYSTEM",
-                "severity": "ADVISORY",
-                "title": "Bellandur Monsoon Telemetry Active",
-                "message": "Automated sump pumps, self-healing mesh radios, and seismic gauges are online across Bellandur, Ecospace, Iblur, and Agara.",
-                "ward": "All Wards",
-                "timestamp": _now_iso(),
-                "active": True,
-            }
-        ]
-        self.flood_news = [
-            {
-                "id": "NEWS-101",
-                "tag": "LIVE UPDATE",
-                "ward": "Bellandur Bowl",
-                "title": "Storm Drains Clear • Automated Safety Cutoff Armed",
-                "body": "Average bowl drain level is below 35%. Sump pumps are configured to engage automatically at 55% water level, with 230V street wires cutting to 0V at 75% flood surge.",
-                "timestamp": _now_iso(),
-            },
-            {
-                "id": "NEWS-102",
-                "tag": "INFRASTRUCTURE",
-                "ward": "Outer Ring Road & HSR",
-                "title": "Dry-Zone Vaults & High-Elevation Solar Repeaters Ready",
-                "body": "High-ground vaults V-ORR and V-HSR alongside solar nodes H01/H02 maintain continuous mesh connectivity even during utility blackouts.",
-                "timestamp": _now_iso(),
-            },
-        ]
-
-    def _make_event(self, node_id: str, badge: str, summary: str, target: str) -> Dict[str, Any]:
-        self.seq_counter += 1
-        seq = self.seq_counter
-        ts = _now_iso()
-        payload = json.dumps({"seq": seq, "node": node_id, "summary": summary, "step": self.step_num})
-        digest = _sha256_short(payload)
-        ev = {
-            "seq": seq,
-            "node_id": node_id,
-            "badge": badge,
-            "summary": summary,
-            "step": self.step_num,
-            "sha256": digest,
-            "timestamp": ts,
-            "target": target,
-        }
-        with _db_lock:
-            conn = get_db()
-            try:
-                conn.execute(
-                    "INSERT OR REPLACE INTO wal_events (seq_id, node_id, event_type, summary, payload_json, sha256, layer, step_num, created_at) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (seq, node_id, badge, summary, payload, digest, target, self.step_num, ts),
-                )
-                conn.commit()
-            finally:
-                conn.close()
-        return ev
-
-    def _push_threat_alert(self, alert_type: str, severity: str, title: str, message: str, ward: str) -> None:
-        alert_id = f"ALT-{1000 + len(self.threat_alerts) + 1}"
-        # Avoid duplicate consecutive identical alerts
-        if self.threat_alerts and self.threat_alerts[0]["title"] == title and self.threat_alerts[0]["active"]:
-            self.threat_alerts[0]["message"] = message
-            self.threat_alerts[0]["timestamp"] = _now_iso()
-            return
-        self.threat_alerts.insert(
-            0,
-            {
-                "id": alert_id,
-                "type": alert_type,
-                "severity": severity,
-                "title": title,
-                "message": message,
-                "ward": ward,
-                "timestamp": _now_iso(),
-                "active": True,
-            },
-        )
-        self.threat_alerts = self.threat_alerts[:20]
-        # Also publish a matching citizen news update
-        self.flood_news.insert(
-            0,
-            {
-                "id": f"NEWS-{100 + len(self.flood_news) + 1}",
-                "tag": "EMERGENCY ALERT" if severity == "CRITICAL" else "WARNING",
-                "ward": ward,
-                "title": title,
-                "body": message,
-                "timestamp": _now_iso(),
-            },
-        )
-        self.flood_news = self.flood_news[:25]
-
-    def _mark_node_down(self, node: Dict[str, Any], method_hint: str) -> None:
-        if node.get("down_started_at") is None:
-            node["down_started_at"] = time.time()
-            node["recovery_started_at"] = None
-            node["recovered_at"] = None
-            node["recovery_time_sec"] = None
-            node["recovery_progress"] = 0.0
-            node["recovery_method"] = method_hint
-
-    def _advance_recovery_node(self, node: Dict[str, Any], can_recover: bool, step_delta_pct: float, method: str) -> None:
-        if not can_recover:
-            return
-        if node.get("down_started_at") is not None and node["status"] in ("DEAD", "FRAM_LAST_RESORT", "RECOVERING"):
-            if node["recovery_started_at"] is None:
-                node["recovery_started_at"] = time.time()
-            node["status"] = "RECOVERING"
-            node["recovery_method"] = method
-            node["recovery_progress"] = min(100.0, round(node["recovery_progress"] + step_delta_pct, 1))
-            if node["recovery_progress"] >= 100.0:
-                now = time.time()
-                node["recovered_at"] = now
-                node["recovery_time_sec"] = round(max(0.4, now - node["down_started_at"]), 1)
-                node["status"] = "RECOVERED"
-                node["polymer_health"] = max(node.get("polymer_health", 100.0), 92.0)
-                if node.get("polymer_state") in ("DAMAGED", "AUTO_HEALING"):
-                    node["polymer_state"] = "HEALED"
-
-    def _recompute_mesh_routes(self) -> None:
-        """Self-healing RF mesh routing around dead substations & drains."""
-        reroutes = 0
-        for sid, sub in self.substations.items():
-            if sub["status"] == "DEAD":
-                sub["mesh_status"] = "OFFLINE"
-                sub["mesh_route"] = []
-            else:
-                # Prefer nearest high-elevation solar node then dry vault
-                solar_hop = "H01" if sid in ("S01", "S02") else "H02"
-                vault_hop = "V-ORR" if sid in ("S01", "S02") else "V-HSR"
-                if self.solar_nodes[solar_hop]["status"] != "DEAD":
-                    sub["mesh_route"] = [sid, solar_hop, vault_hop]
-                    sub["mesh_status"] = "SOLAR_MESH" if not self.cloud_online else "DIRECT"
-                else:
-                    sub["mesh_route"] = [sid, vault_hop]
-                    sub["mesh_status"] = "VAULT_MESH"
-
-        for did, drain in self.drains.items():
-            if drain["status"] == "DEAD":
-                drain["mesh_status"] = "FRAM_ISOLATED" if drain["fram_ok"] and not drain["fram_crushed"] else "LOST"
-                drain["mesh_route"] = []
-                continue
-
-            sid = drain["substation"]
-            sub = self.substations[sid]
-            if sub["status"] not in ("DEAD",):
-                drain["mesh_route"] = [did, sid] + sub["mesh_route"][1:]
-                drain["mesh_status"] = "DIRECT" if self.cloud_online else "MESH_EDGE"
-            else:
-                # Self-healing mesh: find an alive neighbor drain, live substation, or high-elevation solar node!
-                neighbor = self._find_alive_mesh_hop(did)
-                solar_hop = "H01" if sid in ("S01", "S02") else "H02"
-                vault_hop = "V-ORR" if sid in ("S01", "S02") else "V-HSR"
-                if neighbor:
-                    n_sub = self.drains[neighbor]["substation"]
-                    drain["mesh_route"] = [did, neighbor, n_sub, vault_hop]
-                elif self.solar_nodes[solar_hop]["status"] != "DEAD":
-                    drain["mesh_route"] = [did, solar_hop, vault_hop]
-                else:
-                    drain["mesh_route"] = [did, vault_hop]
-                drain["mesh_status"] = "REROUTED"
-                if drain["status"] not in ("PUMPING", "RECOVERING", "RECOVERED"):
-                    drain["status"] = "MESH_REROUTED"
-                reroutes += 1
-
-        if reroutes > 0:
-            self.mesh_reroutes_total = max(self.mesh_reroutes_total, reroutes)
-
-    def _find_alive_mesh_hop(self, source_did: str) -> Optional[str]:
-        src = self.drains[source_did]
-        best_id: Optional[str] = None
-        best_dist = 999999.0
-        for did, cand in self.drains.items():
-            if did == source_did or cand["status"] == "DEAD":
-                continue
-            if self.substations[cand["substation"]]["status"] == "DEAD":
-                continue
-            dist = math.hypot(cand["x"] - src["x"], cand["y"] - src["y"])
-            if dist < best_dist:
-                best_dist = dist
-                best_id = did
-        return best_id
-
-    def _run_polymer_self_healing(self) -> None:
-        """Nanomaterial & self-healing polymers autonomously repair structural damage."""
-        all_nodes: List[Dict[str, Any]] = (
-            list(self.substations.values()) + list(self.drains.values()) + list(self.solar_nodes.values())
-        )
-        for node in all_nodes:
-            if node["polymer_health"] < 100.0:
-                if node["polymer_state"] in ("DAMAGED", "AUTO_HEALING"):
-                    node["polymer_state"] = "AUTO_HEALING"
-                    heal_rate = 14.0 if node["status"] != "DEAD" else 8.5
-                    node["polymer_health"] = min(100.0, round(node["polymer_health"] + heal_rate, 1))
-                    if node["polymer_health"] >= 100.0:
-                        node["polymer_state"] = "HEALED"
-                        self.polymer_auto_heals_total += 1
-                        if node["status"] == "POLYMER_HEALING":
-                            node["status"] = "RECOVERED" if node.get("down_started_at") else "ONLINE"
-                            if node.get("down_started_at") and node.get("recovered_at") is None:
-                                now = time.time()
-                                node["recovered_at"] = now
-                                node["recovery_time_sec"] = round(max(0.5, now - node["down_started_at"]), 1)
-                                node["recovery_progress"] = 100.0
-
-    def _update_power_and_pumps(self) -> None:
-        """
-        1. High-elevation nodes run on Solar PV + Battery.
-        2. Low-elevation nodes harvest Hydraulic Pressure from floodwaters (>=40% water).
-        3. As soon as water rises above safety threshold (>=55%), pumps auto-engage!
-        4. At >=75% water, street wires drop to 0V SAFE CUTOFF to stop electrocutions.
-        """
-        # High-elevation solar generation
-        for hnode in self.solar_nodes.values():
-            if hnode["status"] != "DEAD":
-                hnode["solar_kw"] = round(10.5 + random.uniform(0.5, 2.5), 1)
-                hnode["battery_pct"] = min(100.0, round(hnode["battery_pct"] + 0.4, 1))
-                self.solar_energy_kwh = round(self.solar_energy_kwh + hnode["solar_kw"] * (15 / 3600), 3)
-
-        # Low-elevation hydraulic harvesting + water inflow
-        for drain in self.drains.values():
-            if drain["status"] == "DEAD":
-                # Underground RCC FRAM continues logging last-resort telemetry
-                if drain["fram_ok"] and not drain["fram_crushed"]:
-                    drain["fram_records"] += 1
-                    drain["water_level"] = min(98.0, round(drain["water_level"] + self.rain_mm_hr * 0.04, 1))
-                continue
-
-            # Natural rain inflow
-            inflow = (self.rain_mm_hr / 100.0) * random.uniform(1.1, 2.2)
-            drain["water_level"] = min(99.0, round(drain["water_level"] + inflow, 1))
-
-            # Hydraulic pressure micro-turbine power when floodwater flows >= 40%
-            if drain["water_level"] >= 40.0:
-                hyd_kw = round((drain["water_level"] - 35.0) * 0.085, 2)
-                drain["hydraulic_kw"] = hyd_kw
-                self.hydraulic_energy_kwh = round(self.hydraulic_energy_kwh + hyd_kw * (15 / 3600), 3)
-                if not self.power_grid_online or self.substations[drain["substation"]]["status"] == "DEAD":
-                    drain["power_source"] = f"Hydraulic Pressure ({hyd_kw} kW)"
-                else:
-                    drain["power_source"] = f"Grid + Hydraulic ({hyd_kw} kW)"
-            else:
-                drain["hydraulic_kw"] = 0.0
-                drain["power_source"] = "Grid + Battery" if self.power_grid_online else "Mesh Battery"
-
-            # Cut street wires at >=75% flood surge to prevent electrocution
-            if drain["water_level"] >= CRITICAL_WATER_THRESHOLD:
-                if drain["street_wire_volts"] != 0:
-                    drain["street_wire_volts"] = 0
-                    self.electrocutions_stopped += 1
-                    self.power_freed_kw += 3
-                    ev = self._make_event(
-                        drain["id"],
-                        "0V CUTOFF",
-                        f"Water {drain['water_level']}% >= 75%: street wire cut to 0V, +3 kW routed to pump",
-                        "SAVED" if not self.cloud_online else "CLOUD",
-                    )
-                    self._record_event(ev)
-            else:
-                if self.power_grid_online and self.substations[drain["substation"]]["status"] != "DEAD":
-                    drain["street_wire_volts"] = 230
-                else:
-                    drain["street_wire_volts"] = 0
-
-        # Evaluate Sump Pumps (auto-start when water >= 55% safety level, staggered max 2 per sub unless hydraulic bypass)
-        active_per_sub: Dict[str, int] = {"S01": 0, "S02": 0, "S03": 0, "S04": 0}
-        pump_map = {p["id"]: p for p in self.pumps}
-
-        for pump in self.pumps:
-            drain = self.drains[pump["drain"]]
-            sub = self.substations[pump["substation"]]
-            partner = pump_map[pump["backup_partner"]]
-
-            if drain["status"] == "DEAD" and sub["status"] == "DEAD":
-                pump["running"] = False
-                pump["motor_amps"] = 0.0
-                pump["decision"] = "DEAD Standby"
-                continue
-
-            if pump["jammed"]:
-                pump["running"] = False
-                pump["motor_amps"] = 24.5
-                pump["decision"] = f"JAMMED (>18A) -> Shifted to {partner['id']}"
-                continue
-
-            # Determine if this pump should run: water >= safety threshold OR partner is jammed & its drain >= 55%
-            partner_drain = self.drains[partner["drain"]]
-            needs_pump = drain["water_level"] >= SAFETY_WATER_THRESHOLD or (
-                partner["jammed"] and partner_drain["water_level"] >= SAFETY_WATER_THRESHOLD
-            )
-
-            if needs_pump and (sub["status"] != "DEAD" or drain["hydraulic_kw"] >= 1.2):
-                if active_per_sub[pump["substation"]] < 2 or drain["water_level"] >= CRITICAL_WATER_THRESHOLD:
-                    active_per_sub[pump["substation"]] += 1
-                    pump["running"] = True
-                    pump["motor_amps"] = round(random.uniform(13.5, 16.8), 1)
-                    pump["runtime_sec"] += 15
-                    if sub["status"] == "DEAD" and drain["hydraulic_kw"] >= 1.2:
-                        pump["power_source"] = "Hydraulic Pressure"
-                    elif not self.power_grid_online:
-                        pump["power_source"] = "Battery + Streetlight kW"
-                    else:
-                        pump["power_source"] = "Grid + Hydraulic Assist"
-                    pump["decision"] = (
-                        f"AUTO-PUMPING ({pump['power_source']})"
-                        if not partner["jammed"]
-                        else f"BYPASS ACTIVE (Covering {partner['id']})"
-                    )
-                    # Pump drains water down!
-                    drain["water_level"] = max(18.0, round(drain["water_level"] - random.uniform(4.5, 7.2), 1))
-                    if drain["status"] not in ("RECOVERING", "RECOVERED"):
-                        drain["status"] = "PUMPING"
-                else:
-                    pump["running"] = False
-                    pump["motor_amps"] = 0.0
-                    pump["decision"] = "Staggered Queue (Transformer Safe)"
-            else:
-                pump["running"] = False
-                pump["motor_amps"] = 0.0
-                if drain["status"] == "PUMPING" and drain["water_level"] < SAFETY_WATER_THRESHOLD:
-                    drain["status"] = "ONLINE"
-                pump["decision"] = "Standby"
-
-        # Substation battery / hydraulic / recovery updates
-        for sid, sub in self.substations.items():
-            sub_drains = [d for d in self.drains.values() if d["substation"] == sid]
-            sub["hydraulic_kw"] = round(sum(d["hydraulic_kw"] for d in sub_drains), 2)
-            if sub["status"] == "DEAD":
-                sub["power_kw"] = 0
-                sub["battery_pct"] = 0.0
-                if sub["fram_ok"]:
-                    sub["fram_records"] += 1
-            elif not self.power_grid_online:
-                sub["battery_pct"] = max(12.0, round(sub["battery_pct"] - 1.2 + sub["hydraulic_kw"] * 0.25, 1))
-                sub["power_kw"] = round(38 + sub["hydraulic_kw"] * 2.5, 1)
-                sub["power_source"] = "Battery + Streetlight + Hydraulic"
-                if sub["status"] not in ("RECOVERING", "RECOVERED"):
-                    sub["status"] = "BATTERY_MESH"
-            else:
-                sub["battery_pct"] = min(100.0, round(sub["battery_pct"] + 1.0, 1))
-                sub["power_kw"] = 100
-                sub["power_source"] = "11kV Grid + Solar + Hydraulic"
-                if sub["status"] == "BATTERY_MESH":
-                    sub["status"] = "ONLINE"
-
-        # Check ward-wide water rise alert
-        max_water = max(d["water_level"] for d in self.drains.values())
-        flooded_count = sum(1 for d in self.drains.values() if d["water_level"] >= CRITICAL_WATER_THRESHOLD)
-        if flooded_count >= 2:
-            self._push_threat_alert(
-                "FLOOD",
-                "CRITICAL",
-                f"Critical Flood Surge ({max_water:.0f}% Drain Capacity)",
-                f"{flooded_count} storm drains exceeded 75% safety limit. Sump pumps auto-engaged, 230V street wires cut to 0V, and hydraulic pressure micro-turbines are powering edge mesh nodes.",
-                "Bellandur & Ecospace Low-Lying Bowl",
-            )
-        elif max_water >= SAFETY_WATER_THRESHOLD and self.step_num % 4 == 0:
-            self._push_threat_alert(
-                "FLOOD",
-                "HIGH",
-                f"Water Level Above Safety Threshold ({max_water:.0f}%)",
-                "Automated drainage pumps have activated across elevated water zones. Residents advised to avoid underpasses.",
-                "Bellandur Ward",
-            )
-
-    def _record_event(self, ev: Dict[str, Any]) -> None:
-        self.local_logs.insert(0, ev)
-        self.local_logs = self.local_logs[:40]
-        if self.cloud_online:
-            self.cloud_logs.insert(0, {**ev, "badge": "LIVE INTERNET"})
-            self.cloud_logs = self.cloud_logs[:40]
-            self.verified_in_cloud += 1
-        else:
-            self.saved_locally_waiting += 1
-            self.bmtc_bus_buffer += 1
-            # Generate XOR backup shard to dry vault
-            vault = "V-ORR" if len(self.xor_pairs) % 2 == 0 else "V-HSR"
-            self.xor_pairs.insert(
-                0,
-                {
-                    "pair_id": len(self.xor_pairs) + 1,
-                    "vault": vault,
-                    "formula": f"{ev['node_id']}#{ev['seq']} ^ {vault}#{ev['seq']+1} ({random.randint(232,268)} bytes)",
-                    "status": "READY",
-                },
-            )
-            self.xor_pairs = self.xor_pairs[:30]
-
-    def step(self) -> None:
-        with self.lock:
-            self.step_num += 1
-            self.bmtc_bus_pos = (self.bmtc_bus_pos + 11.5) % 100.0
-            if self.bmtc_bus_pos < 12.0 and self.bmtc_bus_buffer > 0:
-                delivered = self.bmtc_bus_buffer
-                self.bmtc_bus_buffer = 0
-                self.bmtc_bus_deliveries += delivered
-                self.verified_in_cloud += delivered
-                self.saved_locally_waiting = max(0, self.saved_locally_waiting - delivered)
-
-            self._update_power_and_pumps()
-            self._run_polymer_self_healing()
-
-            # If recovering mode is active, advance per-node recovery progress
-            if self.system_mode == "RECOVERING":
-                for sub in self.substations.values():
-                    self._advance_recovery_node(
-                        sub,
-                        can_recover=self.power_grid_online,
-                        step_delta_pct=34.0,
-                        method="Grid Restore + XOR Vault Sync",
-                    )
-                for drain in self.drains.values():
-                    sub_alive = self.substations[drain["substation"]]["status"] != "DEAD"
-                    self._advance_recovery_node(
-                        drain,
-                        can_recover=sub_alive or drain["polymer_health"] >= 70.0,
-                        step_delta_pct=38.0,
-                        method="Polymer Self-Heal + RCC FRAM Reclaim",
-                    )
-                all_recovered = all(
-                    n["status"] in ("ONLINE", "PUMPING", "RECOVERED", "MESH_REROUTED")
-                    for n in list(self.substations.values()) + list(self.drains.values())
-                )
-                if all_recovered:
-                    self.system_mode = "NORMAL"
-                    self.last_event_banner = (
-                        "Recovery Stage Complete: All substations & drains restored with 0 lost bytes via RCC FRAM, "
-                        "Dry Vault XOR, BMTC Bus & Nanomaterial self-healing."
-                    )
-
-            self._recompute_mesh_routes()
-
-            # Periodic telemetry log
-            if self.step_num % 2 == 0:
-                alive_drains = [d for d in self.drains.values() if d["status"] != "DEAD"]
-                if alive_drains:
-                    sample = random.choice(alive_drains)
-                    ev = self._make_event(
-                        sample["id"],
-                        "LIVE INTERNET" if self.cloud_online else "SAVED OFFLINE",
-                        f"Drain sensor ({sample['water_level']}%) • Hyd {sample['hydraulic_kw']}kW • FRAM OK",
-                        "CLOUD" if self.cloud_online else "SAVED",
-                    )
-                    self._record_event(ev)
-
-    def trigger_action(self, action: str) -> str:
-        with self.lock:
-            self.naive_comparison_note = None
-
-            if action == "cut_power_internet":
-                self.power_grid_online = False
-                self.cloud_online = False
-                self.scada_link = "OFFLINE (SELF-HEALING MESH)"
-                self.system_mode = "ALERT"
-                self.power_freed_kw += 18
-                for sub in self.substations.values():
-                    if sub["status"] != "DEAD":
-                        sub["status"] = "BATTERY_MESH"
-                self.last_event_banner = (
-                    "Utility Grid & Cloud SCADA Cut! High-elevation Solar nodes (H01/H02), low-elevation Hydraulic "
-                    "turbines, and Self-Healing RF Mesh took over autonomously."
-                )
-                self._push_threat_alert(
-                    "FLOOD",
-                    "HIGH",
-                    "City Grid Outage Detected • Autonomous Flood Mesh Active",
-                    "Utility power and internet are offline in Bellandur. Flood pumps continue on battery, streetlight kW redirection, solar repeaters, and hydraulic pressure.",
-                    "All Wards",
-                )
-                self._recompute_mesh_routes()
-
-            elif action == "heavy_flood_surge":
-                self.rain_mm_hr = 68.0
-                self.water_inflow_kl_min = 94.6
-                self.system_mode = "EMERGENCY"
-                for idx, drain in enumerate(self.drains.values()):
-                    if drain["status"] != "DEAD":
-                        drain["water_level"] = round(random.uniform(76.0, 91.0), 1)
-                self._update_power_and_pumps()
-                self.last_event_banner = (
-                    "Heavy Flood Surge (75%+)! Street wires cut to 0V (stopping electrocutions), sump pumps auto-engaged, "
-                    "and low-elevation hydraulic micro-turbines harvesting floodwater pressure."
-                )
-                self._push_threat_alert(
-                    "FLOOD",
-                    "CRITICAL",
-                    "CRITICAL FLOOD SURGE: Water Level > 75% in Bellandur Bowl",
-                    "Storm drains hit critical surge. Automatic pumping is running at full capacity and street power lines are cut to 0V for public safety. Move to higher ground.",
-                    "Bellandur, Ecospace, Iblur & Agara",
-                )
-
-            elif action == "jam_pump":
-                candidates = [p for p in self.pumps if not p["jammed"]]
-                if candidates:
-                    target = candidates[0]
-                    target["jammed"] = True
-                    target["motor_amps"] = 24.8
-                    self.jammed_switches += 1
-                    drain = self.drains[target["drain"]]
-                    drain["water_level"] = max(drain["water_level"], 68.0)
-                    self._update_power_and_pumps()
-                    self.last_event_banner = (
-                        f"Pump {target['id']} jammed (24.8A stall)! Instant smart bypass switched load to backup partner {target['backup_partner']}."
-                    )
-
-            elif action == "kill_s02":
-                sub = self.substations["S02"]
-                sub["status"] = "DEAD"
-                sub["power_kw"] = 0
-                sub["battery_pct"] = 0.0
-                sub["polymer_health"] = 48.0
-                sub["polymer_state"] = "DAMAGED"
-                self._mark_node_down(sub, "Mesh Reroute + Polymer Heal + XOR Vault")
-                for d_num in range(7, 13):
-                    did = f"D{d_num:02d}"
-                    d = self.drains[did]
-                    d["status"] = "FRAM_LAST_RESORT"
-                    d["polymer_health"] = 52.0
-                    d["polymer_state"] = "AUTO_HEALING"
-                    d["fram_temp_c"] = 68.0
-                    self._mark_node_down(d, "Underground RCC FRAM + Self-Healing Polymer")
-                    ev = self._make_event(
-                        did,
-                        "FLASH WIPED -> FRAM",
-                        "Above-ground flash lost; underground RCC FRAM + XOR vault V-ORR retained 100% data",
-                        "SAVED",
-                    )
-                    self._record_event(ev)
-                self.rebuilt_from_dead += 1
-                self.system_mode = "EMERGENCY"
-                self._recompute_mesh_routes()
-                self.last_event_banner = (
-                    "Substation S02 & 6 Drains Destroyed! Self-healing mesh rerouted surviving neighbors via H01/S01, "
-                    "nanomaterial polymers started auto-healing, and underground RCC FRAM preserved all logs."
-                )
-
-            elif action == "wipe_all":
-                self.power_grid_online = False
-                self.cloud_online = False
-                self.scada_link = "TOTAL BLACKOUT"
-                self.system_mode = "WIPEOUT"
-                for sid, sub in self.substations.items():
-                    sub["status"] = "DEAD"
-                    sub["power_kw"] = 0
-                    sub["battery_pct"] = 0.0
-                    sub["polymer_health"] = 35.0
-                    sub["polymer_state"] = "AUTO_HEALING"
-                    self._mark_node_down(sub, "Mayday + XOR + Polymer Auto-Heal")
-                    ev = self._make_event(
-                        sid,
-                        "FLASH WIPED",
-                        "Cataclysm Mayday burst escaped to dry vault; RCC FRAM last node recording",
-                        "SAVED",
-                    )
-                    self._record_event(ev)
-                    self.mayday_alerts.insert(0, {"substation": sid, "vault": "V-ORR" if sid in ("S01", "S02") else "V-HSR", "step": self.step_num})
-                for d in self.drains.values():
-                    d["status"] = "DEAD"
-                    d["polymer_health"] = 40.0
-                    d["polymer_state"] = "AUTO_HEALING"
-                    d["fram_temp_c"] = 142.0
-                    self._mark_node_down(d, "RCC Heat-Resistant FRAM + Drone Scan")
-                self._recompute_mesh_routes()
-                self.last_event_banner = (
-                    "TOTAL WIPEOUT: All low-elevation nodes down! Underground RCC heat-resistant FRAM chips act as the last "
-                    "surviving nodes collecting data while dry-zone vaults V-ORR & V-HSR hold XOR Mayday backups."
-                )
-                self._push_threat_alert(
-                    "FLOOD",
-                    "CRITICAL",
-                    "TOTAL LOW-ZONE INFRASTRUCTURE BLACKOUT",
-                    "Severe flooding submerged Bellandur substations. Underground FRAM vaults and high-ground dry towers remain operational. Evacuate low-lying roads immediately.",
-                    "All Bellandur Basin Wards",
-                )
-
-            elif action == "earthquake":
-                self.seismic_mag = 5.4
-                self.seismic_pga_g = 0.24
-                self.system_mode = "EMERGENCY"
-                crushed = 0
-                for sid in ("S03", "S04"):
-                    sub = self.substations[sid]
-                    sub["polymer_health"] = 44.0
-                    sub["polymer_state"] = "AUTO_HEALING"
-                    sub["status"] = "DEAD"
-                    self._mark_node_down(sub, "Seismic Polymer Auto-Heal + Physics")
-                for idx, d in enumerate(self.drains.values()):
-                    if idx % 3 == 0:
-                        d["polymer_health"] = 38.0
-                        d["polymer_state"] = "AUTO_HEALING"
-                        d["status"] = "POLYMER_HEALING"
-                        d["fram_temp_c"] = 84.0
-                        if idx % 6 == 0:
-                            d["fram_crushed"] = True
-                            d["fram_ok"] = False
-                            crushed += 1
-                self._recompute_mesh_routes()
-                self.last_event_banner = (
-                    f"Earthquake M5.4 (0.24g PGA)! {crushed} FRAM chips crushed; RCC thermal shields saved remaining nodes. "
-                    "Nanomaterial & self-healing polymers automatically repairing fractured casings without replacement!"
-                )
-                self._push_threat_alert(
-                    "EARTHQUAKE",
-                    "CRITICAL",
-                    "EARTHQUAKE ALERT: M5.4 Tremor Detected (0.24g PGA)",
-                    "Seismic sensors detected strong shaking across Agara & Iblur. Automated flood gates locked, street power cut, and self-healing mesh rerouted. Follow earthquake drop-cover-hold protocols.",
-                    "Iblur, Agara & Bellandur",
-                )
-
-            elif action == "compare_naive":
-                self.naive_comparison_note = (
-                    "Old System (Naive 70% Relays): All 12 pumps fired simultaneously -> 216A surge tripped 11kV transformers "
-                    "into total brownout, leaving 230V street wires live in floodwater and losing 100% of local logs."
-                )
-                self.last_event_banner = self.naive_comparison_note
-
-            elif action == "rebuild_math":
-                solved = max(1, len(self.xor_pairs) // 2)
-                self.rebuilt_from_dead += solved
-                for pair in self.xor_pairs:
-                    pair["status"] = "REBUILT"
-                self.last_event_banner = (
-                    f"Outside Math Complete: Solved {solved} XOR RAID + Mayday shards at dry-zone vaults V-ORR & V-HSR!"
-                )
-
-            elif action == "deliver_bmtc_bus":
-                delivered = max(1, self.bmtc_bus_buffer)
-                self.bmtc_bus_buffer = 0
-                self.bmtc_bus_deliveries += delivered
-                self.verified_in_cloud += delivered
-                self.saved_locally_waiting = max(0, self.saved_locally_waiting - delivered)
-                self.last_event_banner = (
-                    f"BMTC Bus Data Mule exited blackout zone and uploaded {delivered} trapped telemetry bundles to City Cloud."
-                )
-
-            elif action == "scan_drone":
-                scanned = sum(1 for d in self.drains.values() if d["fram_ok"] and not d["fram_crushed"])
-                self.verified_in_cloud += scanned
-                for d in self.drains.values():
-                    if d["fram_ok"] and not d["fram_crushed"] and d["status"] == "DEAD":
-                        d["status"] = "FRAM_LAST_RESORT"
-                self.last_event_banner = (
-                    f"Drone RF Scan Complete: Harvested zero-power logs from {scanned} underground RCC heat-resistant FRAM chips!"
-                )
-
-            elif action == "fill_physics":
-                repaired = 0
-                for d in self.drains.values():
-                    if d["fram_crushed"]:
-                        d["fram_crushed"] = False
-                        d["fram_ok"] = True
-                        repaired += 1
-                self.rebuilt_from_dead += max(1, repaired)
-                self.last_event_banner = (
-                    "Physics Interpolation Complete: Reconstructed silent crushed-FRAM intervals using outer water & 11kV gauges."
-                )
-
-            elif action == "restore_all":
-                self.power_grid_online = True
-                self.cloud_online = True
-                self.scada_link = "NORMAL"
-                self.rain_mm_hr = 16.0
-                self.water_inflow_kl_min = 28.0
-                self.seismic_mag = 0.0
-                self.seismic_pga_g = 0.01
-                self.system_mode = "RECOVERING"
-
-                # Unjam pumps and flush local waiting logs
-                for p in self.pumps:
-                    p["jammed"] = False
-                uploaded = self.saved_locally_waiting
-                self.saved_locally_waiting = 0
-                self.verified_in_cloud += max(1, uploaded)
-
-                # Start/complete recovery timer for every down node
-                now = time.time()
-                for node in list(self.substations.values()) + list(self.drains.values()):
-                    node["fram_crushed"] = False
-                    node["fram_ok"] = True
-                    node["fram_temp_c"] = 26.0
-                    if "water_level" in node:
-                        node["water_level"] = min(node["water_level"], 38.0)
-                    if node.get("down_started_at") is not None and node["status"] in ("DEAD", "FRAM_LAST_RESORT", "POLYMER_HEALING", "RECOVERING"):
-                        if node["recovery_started_at"] is None:
-                            node["recovery_started_at"] = now
-                        node["status"] = "RECOVERING"
-                        node["recovery_progress"] = max(node["recovery_progress"], 45.0)
-                    else:
-                        node["status"] = "ONLINE"
-                        node["polymer_health"] = 100.0
-                        node["polymer_state"] = "INTACT"
-
-                self._recompute_mesh_routes()
-                self.last_event_banner = (
-                    "Power & Internet Restored! Entering Recovery Stage: syncing SQLite WAL + FRAM logs, "
-                    "finishing polymer self-healing, and recording exact per-node recovery times."
-                )
-                self._push_threat_alert(
-                    "SYSTEM",
-                    "ADVISORY",
-                    "Recovery Stage Underway • Water Levels Receding",
-                    "Utility power and cloud links are restored. All Bellandur drainage nodes are synchronizing and self-healing polymers are completing autonomous repairs.",
-                    "All Wards",
-                )
-
-            elif action == "judge_demo":
-                self.reset(clear_wal=False)
-                self.trigger_action("cut_power_internet")
-                self.trigger_action("heavy_flood_surge")
-                self.trigger_action("kill_s02")
-                self.trigger_action("earthquake")
-                self.trigger_action("rebuild_math")
-                self.trigger_action("scan_drone")
-                self.last_event_banner = (
-                    "1-Click Demo Executed: Grid Cut + 75% Flood Surge + S02 Destroyed + M5.4 Quake -> "
-                    "Auto-Pumping, Solar/Hydraulic Power, Self-Healing Mesh, Polymer Auto-Repair & RCC FRAM Active!"
-                )
-
-            elif action == "reset":
-                self.reset(clear_wal=True)
-
-            else:
-                raise HTTPException(status_code=400, detail=f"Unknown action: {action}")
-
-            return self.last_event_banner
-
-    def get_admin_snapshot(self) -> Dict[str, Any]:
-        with self.lock:
-            now = time.time()
-            recovery_rows = []
-            all_nodes = (
-                list(self.dry_vaults.values())
-                + list(self.solar_nodes.values())
-                + list(self.substations.values())
-                + list(self.drains.values())
-            )
-            for n in all_nodes:
-                elapsed = None
-                if n.get("recovery_time_sec") is not None:
-                    elapsed = n["recovery_time_sec"]
-                elif n.get("down_started_at") is not None:
-                    elapsed = round(now - n["down_started_at"], 1)
-                recovery_rows.append(
-                    {
-                        "id": n["id"],
-                        "zone": n["zone"],
-                        "elevation_m": n["elevation_m"],
-                        "status": n["status"],
-                        "power_source": n["power_source"],
-                        "polymer_health": n["polymer_health"],
-                        "polymer_state": n["polymer_state"],
-                        "fram_ok": n.get("fram_ok", True),
-                        "recovery_progress": n["recovery_progress"],
-                        "recovery_time_sec": elapsed,
-                        "recovery_method": n["recovery_method"],
-                    }
-                )
-
-            fram_ok_count = sum(1 for d in self.drains.values() if d["fram_ok"] and not d["fram_crushed"])
-            fram_crushed_count = sum(1 for d in self.drains.values() if d["fram_crushed"])
-            wiped_nodes = sum(
-                1 for n in list(self.substations.values()) + list(self.drains.values())
-                if n["status"] in ("DEAD", "FRAM_LAST_RESORT")
-            )
-            healing_nodes = sum(
-                1 for n in all_nodes if n["polymer_state"] == "AUTO_HEALING"
-            )
-            recovered_nodes = sum(
-                1 for n in all_nodes if n["status"] == "RECOVERED"
-            )
-
-            return {
-                "step_num": self.step_num,
-                "auto_sim": self.auto_sim,
-                "system_mode": self.system_mode,
-                "scada_link": self.scada_link,
-                "cloud_online": self.cloud_online,
-                "power_grid_online": self.power_grid_online,
-                "rain_mm_hr": self.rain_mm_hr,
-                "water_inflow_kl_min": self.water_inflow_kl_min,
-                "seismic_mag": self.seismic_mag,
-                "seismic_pga_g": self.seismic_pga_g,
-                "bmtc_bus_pos": round(self.bmtc_bus_pos, 1),
-                "bmtc_bus_buffer": self.bmtc_bus_buffer,
-                "bmtc_bus_deliveries": self.bmtc_bus_deliveries,
-                "last_event_banner": self.last_event_banner,
-                "naive_comparison_note": self.naive_comparison_note,
-                "kpis": {
-                    "electrocutions_stopped": self.electrocutions_stopped,
-                    "power_freed_kw": self.power_freed_kw,
-                    "jammed_switches": self.jammed_switches,
-                    "saved_locally_waiting": self.saved_locally_waiting,
-                    "rebuilt_from_dead": self.rebuilt_from_dead,
-                    "verified_in_cloud": self.verified_in_cloud,
-                    "mesh_reroutes_total": self.mesh_reroutes_total,
-                    "polymer_auto_heals_total": self.polymer_auto_heals_total,
-                    "healing_nodes": healing_nodes,
-                    "recovered_nodes": recovered_nodes,
-                    "hydraulic_energy_kwh": self.hydraulic_energy_kwh,
-                    "solar_energy_kwh": self.solar_energy_kwh,
-                    "fram_ok_count": fram_ok_count,
-                    "fram_crushed_count": fram_crushed_count,
-                    "wiped_nodes": wiped_nodes,
-                },
-                "dry_vaults": list(self.dry_vaults.values()),
-                "solar_nodes": list(self.solar_nodes.values()),
-                "substations": list(self.substations.values()),
-                "drains": list(self.drains.values()),
-                "pumps": self.pumps,
-                "recovery_tracker": recovery_rows,
-                "local_logs": self.local_logs[:20],
-                "xor_pairs": self.xor_pairs[:16],
-                "mayday_alerts": self.mayday_alerts[:8],
-                "cloud_logs": self.cloud_logs[:20],
-                "threat_alerts": self.threat_alerts[:10],
-                "flood_news": self.flood_news[:12],
-            }
-
-    def get_user_snapshot(self, user_ward: str = "Bellandur") -> Dict[str, Any]:
-        """Citizen-only view: strictly threat alerts, flood updates/news, and public safety level."""
-        with self.lock:
-            avg_water = round(sum(d["water_level"] for d in self.drains.values()) / len(self.drains), 1)
-            max_water = round(max(d["water_level"] for d in self.drains.values()), 1)
-            ward_status = []
-            for sid, wname in WARD_NAMES.items():
-                w_drains = [d for d in self.drains.values() if d["substation"] == sid]
-                w_max = round(max(d["water_level"] for d in w_drains), 1)
-                if w_max >= CRITICAL_WATER_THRESHOLD:
-                    level = "CRITICAL FLOOD"
-                elif w_max >= SAFETY_WATER_THRESHOLD:
-                    level = "RISING WATER"
-                else:
-                    level = "SAFE"
-                ward_status.append({"ward": wname, "water_pct": w_max, "safety_level": level})
-
-            return {
-                "citizen_ward": user_ward,
-                "overall_risk": self.system_mode,
-                "rain_mm_hr": self.rain_mm_hr,
-                "avg_water_pct": avg_water,
-                "max_water_pct": max_water,
-                "seismic_mag": self.seismic_mag,
-                "seismic_pga_g": self.seismic_pga_g,
-                "ward_advisories": ward_status,
-                "threat_alerts": self.threat_alerts,
-                "flood_news": self.flood_news,
-                "safe_shelters": [
-                    {"name": "Outer Ring Road High-Ground Relief Center (V-ORR Zone)", "status": "OPEN & DRY", "elevation": "924m"},
-                    {"name": "HSR Layout High-Elevation Community Hub (V-HSR Zone)", "status": "OPEN & DRY", "elevation": "921m"},
-                ],
-                "updated_at": _now_iso(),
-            }
-
-
-init_db()
-sim = GridPulseSimulation()
-_sim_thread_stop = threading.Event()
-
-
-def _background_sim_loop() -> None:
-    while not _sim_thread_stop.is_set():
-        time.sleep(2.5)
-        if sim.auto_sim:
-            sim.step()
-
-
-@app.on_event("startup")
-def on_startup() -> None:
-    init_db()
-    t = threading.Thread(target=_background_sim_loop, daemon=True)
-    t.start()
-
-
-@app.on_event("shutdown")
-def on_shutdown() -> None:
-    _sim_thread_stop.set()
-
-
-# ---------------------------------------------------------------------------
-# Routes: Auth, Citizen Portal, Admin Command Center
-# ---------------------------------------------------------------------------
-@app.get("/", response_class=HTMLResponse)
-def index() -> FileResponse:
-    return FileResponse(str(STATIC_DIR / "index.html"))
-
-
-@app.post("/api/auth/login")
-def login(req: LoginRequest) -> Dict[str, Any]:
-    with _db_lock:
-        conn = get_db()
-        try:
-            row = conn.execute(
-                "SELECT username, password_hash, salt, role, display_name, ward FROM users WHERE username = ?",
-                (req.username.strip(),),
-            ).fetchone()
-            if not row or not hmac.compare_digest(_hash_password(req.password, row["salt"]), row["password_hash"]):
-                raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid username or password")
-
-            token = secrets.token_urlsafe(24)
-            conn.execute(
-                "INSERT INTO sessions (token, username, role, display_name, created_at) VALUES (?, ?, ?, ?, ?)",
-                (token, row["username"], row["role"], row["display_name"], _now_iso()),
-            )
-            conn.commit()
-            return {
-                "token": token,
-                "username": row["username"],
-                "role": row["role"],
-                "display_name": row["display_name"],
-                "ward": row["ward"],
-            }
-        finally:
-            conn.close()
-
-
-@app.post("/api/auth/register")
-def register_citizen(req: RegisterCitizenRequest) -> Dict[str, Any]:
-    uname = req.username.strip().lower()
-    with _db_lock:
-        conn = get_db()
-        try:
-            exists = conn.execute("SELECT username FROM users WHERE username = ?", (uname,)).fetchone()
-            if exists:
-                raise HTTPException(status_code=409, detail="Username already exists")
-            salt = secrets.token_hex(8)
-            phash = _hash_password(req.password, salt)
-            conn.execute(
-                "INSERT INTO users (username, password_hash, salt, role, display_name, ward) VALUES (?, ?, ?, 'user', ?, ?)",
-                (uname, phash, salt, req.display_name.strip(), req.ward.strip()),
-            )
-            conn.commit()
-            return {"status": "created", "username": uname, "role": "user"}
-        finally:
-            conn.close()
-
-
-@app.post("/api/auth/logout")
-def logout(user: Dict[str, Any] = Depends(_get_session)) -> Dict[str, str]:
-    with _db_lock:
-        conn = get_db()
-        try:
-            conn.execute("DELETE FROM sessions WHERE token = ?", (user["token"],))
-            conn.commit()
-            return {"status": "logged_out"}
-        finally:
-            conn.close()
-
-
-@app.get("/api/auth/me")
-def get_me(user: Dict[str, Any] = Depends(_get_session)) -> Dict[str, Any]:
-    return {"username": user["username"], "role": user["role"], "display_name": user["display_name"]}
-
-
-@app.get("/api/user/feed")
-def user_feed(user: Dict[str, Any] = Depends(_get_session)) -> Dict[str, Any]:
-    return sim.get_user_snapshot()
-
-
-@app.get("/api/admin/state")
-def admin_state(_: Dict[str, Any] = Depends(_require_admin)) -> Dict[str, Any]:
-    return sim.get_admin_snapshot()
-
-
-@app.post("/api/admin/step")
-def admin_step(_: Dict[str, Any] = Depends(_require_admin)) -> Dict[str, Any]:
-    sim.step()
-    return sim.get_admin_snapshot()
-
-
-@app.post("/api/admin/toggle-auto")
-def admin_toggle_auto(_: Dict[str, Any] = Depends(_require_admin)) -> Dict[str, Any]:
-    sim.auto_sim = not sim.auto_sim
-    return {"auto_sim": sim.auto_sim}
-
-
-@app.post("/api/admin/action")
-def admin_action(req: TriggerActionRequest, _: Dict[str, Any] = Depends(_require_admin)) -> Dict[str, Any]:
-    msg = sim.trigger_action(req.action)
-    return {"message": msg, "state": sim.get_admin_snapshot()}
-
-
-@app.post("/api/admin/broadcast")
-def admin_broadcast(req: BroadcastNewsRequest, _: Dict[str, Any] = Depends(_require_admin)) -> Dict[str, Any]:
-    with sim.lock:
-        sim._push_threat_alert("FLOOD", req.severity.upper(), req.title, req.message, req.ward)
-        return {"status": "broadcast_sent", "state": sim.get_admin_snapshot()}
-
-
-@app.post("/api/demo/session")
-def create_demo_session(mode: str = "judge") -> Dict[str, Any]:
-    """One-click judge/citizen live demo session endpoint for direct URLs (?demo=judge or ?demo=citizen)."""
-    if os.environ.get("NEROX_ALLOW_DEMO_LINK", "1") != "1":
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Demo links disabled")
-    target_username = "citizen" if mode == "citizen" else "admin"
-    with _db_lock:
-        conn = get_db()
-        try:
-            row = conn.execute(
-                "SELECT username, role, display_name, ward FROM users WHERE username = ?",
-                (target_username,),
-            ).fetchone()
-            if not row:
-                raise HTTPException(status_code=404, detail="Demo account not found")
-            token = secrets.token_urlsafe(24)
-            conn.execute(
-                "INSERT INTO sessions (token, username, role, display_name, created_at) VALUES (?, ?, ?, ?, ?)",
-                (token, row["username"], row["role"], row["display_name"], _now_iso()),
-            )
-            conn.commit()
-        finally:
-            conn.close()
-    if mode == "judge":
-        sim.trigger_action("judge_demo")
-    return {
-        "token": token,
-        "username": row["username"],
-        "role": row["role"],
-        "display_name": row["display_name"],
-        "ward": row["ward"],
-        "mode": mode,
-    }
