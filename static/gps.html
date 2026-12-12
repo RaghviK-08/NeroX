@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeroX • Live GPS &amp; Safe Shelter Locator</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #020617;
+      color: #f8fafc;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+    }
+    .topbar h1 { margin: 0; font-size: 18px; color: #38bdf8; }
+    .topbar p { margin: 2px 0 0; font-size: 12px; color: #94a3b8; }
+    .btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+    .container { max-width: 1180px; margin: 20px auto; padding: 0 16px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .label { font-size: 11px; text-transform: uppercase; color: #94a3b8; letter-spacing: 0.05em; }
+    .val { font-size: 18px; font-weight: 700; margin-top: 6px; color: #38bdf8; }
+    .sub { font-size: 12px; color: #64748b; margin-top: 4px; }
+    #map {
+      height: 460px;
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid #334155;
+      z-index: 1;
+    }
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>NeroX Live GPS • Field Telemetry &amp; High-Ground Shelter Locator</h1>
+      <p>Real-time browser geolocation mapped against Bellandur Basin substations and dry-zone relief vaults.</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button id="locateBtn" class="btn btn-primary" type="button">Center on My GPS</button>
+      <button id="simBellandurBtn" class="btn" type="button">Simulate Bellandur Field Unit</button>
+      <a href="/" class="btn">&larr; Back to NeroX Portal</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="label">GPS Fix Status</div>
+        <div id="gpsStatus" class="val">Requesting GPS...</div>
+        <div id="gpsAccuracy" class="sub">Waiting for browser location permission</div>
+      </div>
+      <div class="card">
+        <div class="label">Live Coordinates</div>
+        <div id="gpsCoords" class="val">-- , --</div>
+        <div id="gpsSpeed" class="sub">Heading &amp; elevation sync</div>
+      </div>
+      <div class="card">
+        <div class="label">Nearest NeroX Substation</div>
+        <div id="nearestSub" class="val">Scanning...</div>
+        <div id="nearestSubDist" class="sub">Bellandur / Ecospace / Iblur / Agara</div>
+      </div>
+      <div class="card">
+        <div class="label">Nearest Dry-Zone Shelter</div>
+        <div id="nearestShelter" class="val" style="color:#34d399;">Scanning...</div>
+        <div id="nearestShelterDist" class="sub">High-elevation flood-safe hub</div>
+      </div>
+    </div>
+
+    <div id="map"></div>
+
+    <div class="legend">
+      <span>🔵 <strong>Your Live GPS Pin</strong></span>
+      <span>🟣 <strong>Dry-Zone Shelters (V-ORR 924m, V-HSR 921m)</strong></span>
+      <span>🟠 <strong>Low-Elevation Substations (S01–S04)</strong></span>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const NEROX_NODES = [
+      { id: "S01", name: "S01 Bellandur Substation", type: "sub", lat: 12.9260, lng: 77.6762, elev: "884m" },
+      { id: "S02", name: "S02 Ecospace Substation", type: "sub", lat: 12.9279, lng: 77.6815, elev: "884m" },
+      { id: "S03", name: "S03 Iblur Substation", type: "sub", lat: 12.9218, lng: 77.6656, elev: "884m" },
+      { id: "S04", name: "S04 Agara Substation", type: "sub", lat: 12.9225, lng: 77.6487, elev: "884m" },
+      { id: "V-ORR", name: "V-ORR High-Ground Shelter & Vault", type: "shelter", lat: 12.9352, lng: 77.6914, elev: "924m" },
+      { id: "V-HSR", name: "V-HSR High-Ground Shelter & Vault", type: "shelter", lat: 12.9121, lng: 77.6446, elev: "921m" }
+    ];
+
+    const map = L.map("map").setView([12.9260, 77.6762], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    NEROX_NODES.forEach((n) => {
+      const color = n.type === "shelter" ? "#a855f7" : "#f59e0b";
+      L.circleMarker([n.lat, n.lng], {
+        radius: 9,
+        fillColor: color,
+        color: "#ffffff",
+        weight: 2,
+        fillOpacity: 0.9
+      })
+        .addTo(map)
+        .bindPopup(`<strong>${n.name}</strong><br>Elevation: ${n.elev}`);
+    });
+
+    let userMarker = null;
+    let accuracyCircle = null;
+    let latestPos = null;
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLon = ((lon2 - lon1) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos((lat1 * Math.PI) / 180) *
+          Math.cos((lat2 * Math.PI) / 180) *
+          Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function updatePosition(lat, lng, accMeters, label) {
+      latestPos = { lat, lng };
+      document.getElementById("gpsStatus").textContent = label || "LIVE GPS LOCKED";
+      document.getElementById("gpsCoords").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      document.getElementById("gpsAccuracy").textContent = `Accuracy: ±${Math.round(accMeters)} m`;
+
+      if (!userMarker) {
+        userMarker = L.circleMarker([lat, lng], {
+          radius: 10,
+          fillColor: "#38bdf8",
+          color: "#ffffff",
+          weight: 3,
+          fillOpacity: 1
+        }).addTo(map).bindPopup("<strong>Your Live GPS Location</strong>");
+        accuracyCircle = L.circle([lat, lng], { radius: accMeters, color: "#38bdf8", fillOpacity: 0.12 }).addTo(map);
+        map.setView([lat, lng], 14);
+      } else {
+        userMarker.setLatLng([lat, lng]);
+        accuracyCircle.setLatLng([lat, lng]).setRadius(accMeters);
+      }
+
+      const subs = NEROX_NODES.filter((n) => n.type === "sub")
+        .map((n) => ({ ...n, dist: haversineKm(lat, lng, n.lat, n.lng) }))
+        .sort((a, b) => a.dist - b.dist);
+
+      const shelters = NEROX_NODES.filter((n) => n.type === "shelter")
+        .map((n) => ({ ...n, dist: haversineKm(lat, lng, n.lat, n.lng) }))
+        .sort((a, b) => a.dist - b.dist);
+
+      document.getElementById("nearestSub").textContent = subs[0].id;
+      document.getElementById("nearestSubDist").textContent = `${subs[0].name} (${subs[0].dist.toFixed(2)} km away)`;
+
+      document.getElementById("nearestShelter").textContent = `${shelters[0].id} (${shelters[0].elev})`;
+      document.getElementById("nearestShelterDist").textContent = `${shelters[0].name} • ${shelters[0].dist.toFixed(2)} km away`;
+    }
+
+    if ("geolocation" in navigator) {
+      navigator.geolocation.watchPosition(
+        (pos) => {
+          updatePosition(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, "LIVE GPS LOCKED");
+        },
+        (err) => {
+          document.getElementById("gpsStatus").textContent = "GPS Permission Blocked";
+          document.getElementById("gpsAccuracy").textContent = err.message + " — click 'Simulate Bellandur Field Unit' to test.";
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+      );
+    }
+
+    document.getElementById("locateBtn").addEventListener("click", () => {
+      if (latestPos) map.setView([latestPos.lat, latestPos.lng], 15);
+    });
+
+    document.getElementById("simBellandurBtn").addEventListener("click", () => {
+      updatePosition(12.9265, 77.6778, 12, "SIMULATED BELLANDUR GPS");
+      map.setView([12.9265, 77.6778], 14);
+    });
+  </script>
+</body>
+</html>
