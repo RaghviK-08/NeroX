@@ -142,6 +142,19 @@
     $("loginPassword").value = "1234";
     $("loginForm").requestSubmit();
   });
+  $("fillPritikaBtn").addEventListener("click", () => {
+  $("tabSignIn").click();
+  $("loginUsername").value = "pritika";
+  $("loginPassword").value = "5678";
+  $("loginForm").requestSubmit();
+});
+
+$("fillRaghviBtn").addEventListener("click", () => {
+  $("tabSignIn").click();
+  $("loginUsername").value = "raghvi";
+  $("loginPassword").value = "9012";
+  $("loginForm").requestSubmit();
+});
 
   $("fillUserBtn").addEventListener("click", () => {
     $("tabSignIn").click();
