@@ -1,5 +1,6 @@
 (() => {
   const TOKEN_KEY = "nerox_token";
+  const CITIZENS_CACHE_KEY = "nerox_registered_citizens";
   let authToken = localStorage.getItem(TOKEN_KEY) || "";
   let currentUser = null;
   let pollTimer = null;
@@ -15,6 +16,20 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+
+  function getCachedCitizens() {
+    try {
+      return JSON.parse(localStorage.getItem(CITIZENS_CACHE_KEY) || "{}");
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveCachedCitizen(profile) {
+    const all = getCachedCitizens();
+    all[profile.username.toLowerCase()] = profile;
+    localStorage.setItem(CITIZENS_CACHE_KEY, JSON.stringify(all));
+  }
 
   function showToast(message, tone = "info") {
     const stack = $("toastStack");
@@ -123,8 +138,8 @@
 
   $("fillAdminBtn").addEventListener("click", () => {
     $("tabSignIn").click();
-    $("loginUsername").value = "admin";
-    $("loginPassword").value = "nerox2026";
+    $("loginUsername").value = "ridhima";
+    $("loginPassword").value = "1234";
     $("loginForm").requestSubmit();
   });
 
@@ -138,19 +153,45 @@
   $("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     $("authError").classList.add("hidden");
+    const username = $("loginUsername").value.trim().toLowerCase();
+    const password = $("loginPassword").value;
+
     try {
       const data = await api("/api/auth/login", {
         method: "POST",
-        body: JSON.stringify({
-          username: $("loginUsername").value.trim(),
-          password: $("loginPassword").value,
-        }),
+        body: JSON.stringify({ username, password }),
       });
       authToken = data.token;
       localStorage.setItem(TOKEN_KEY, authToken);
       showToast(`Signed in as ${data.display_name}`);
       enterPortal(data);
     } catch (err) {
+      // Auto-restore cached citizen profile if server restarted on free tier
+      const cached = getCachedCitizens()[username];
+      if (cached && cached.password === password) {
+        try {
+          await api("/api/auth/register", {
+            method: "POST",
+            body: JSON.stringify({
+              display_name: cached.display_name,
+              ward: cached.ward,
+              username: cached.username,
+              password: cached.password,
+            }),
+          });
+          const retryData = await api("/api/auth/login", {
+            method: "POST",
+            body: JSON.stringify({ username, password }),
+          });
+          authToken = retryData.token;
+          localStorage.setItem(TOKEN_KEY, authToken);
+          showToast(`Welcome back, ${retryData.display_name}`);
+          enterPortal(retryData);
+          return;
+        } catch (_) {
+          // fall through to show error
+        }
+      }
       $("authError").textContent = err.message;
       $("authError").classList.remove("hidden");
     }
@@ -160,17 +201,18 @@
     e.preventDefault();
     $("regError").classList.add("hidden");
     try {
-      const username = $("regUsername").value.trim();
+      const display_name = $("regName").value.trim();
+      const ward = $("regWard").value;
+      const username = $("regUsername").value.trim().toLowerCase();
       const password = $("regPassword").value;
+
       await api("/api/auth/register", {
         method: "POST",
-        body: JSON.stringify({
-          display_name: $("regName").value.trim(),
-          ward: $("regWard").value,
-          username,
-          password,
-        }),
+        body: JSON.stringify({ display_name, ward, username, password }),
       });
+
+      saveCachedCitizen({ display_name, ward, username, password });
+
       const loginData = await api("/api/auth/login", {
         method: "POST",
         body: JSON.stringify({ username, password }),
@@ -349,7 +391,6 @@
     $("rainInflowText").textContent =
       `Rain: ${s.rain_mm_hr} mm/hr | Inflow: ${s.water_inflow_kl_min} kL/min | Quake: ${s.seismic_mag > 0 ? "M" + s.seismic_mag : "0.0"}`;
 
-    // Record telemetry history for trend chart
     const avgWater = s.drains.reduce((acc, d) => acc + d.water_level, 0) / s.drains.length;
     const hydSolarKw =
       s.solar_nodes.reduce((a, h) => a + h.solar_kw, 0) +
