@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GridPulse — Bellandur Local City Brain</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>GridPulse • Bellandur Flood &amp; Power City Brain</h1>
+      <p>Drains and substations talk offline over radio to stop electrocution, run flood pumps on battery, and never lose data.</p>
+    </div>
+    <div class="status-group">
+      <span id="cloud-pill" class="pill pill-online">INTERNET &amp; CLOUD: ONLINE</span>
+      <span id="ping-pill" class="pill">SCADA LINK: NORMAL</span>
+      <span id="tick-pill" class="pill">STEP #0</span>
+      <button id="btn-auto" class="btn btn-primary btn-center" onclick="toggleAuto()">Play Auto-Sim</button>
+      <button class="btn btn-center" onclick="postAction('/api/sim/step')">Next Step (+15s)</button>
+      <button class="btn btn-purple btn-center" onclick="runGuidedDemo()">▶ Run 1-Click Judge Demo</button>
+      <button class="btn btn-center" onclick="postAction('/api/sim/reset')">Reset</button>
+    </div>
+  </header>
+
+  <div class="story-banner">
+    <div id="story-text" class="story-text">
+      <strong>Normal Day:</strong> Bellandur's 24 storm drains and 4 substations are online. Click <strong>Run 1-Click Judge Demo</strong> (or test failures on the right) to see what happens during a blackout!
+    </div>
+  </div>
+
+  <section class="kpi-strip">
+    <div class="kpi-card">
+      <div class="kpi-label">Electrocutions Stopped</div>
+      <div id="kpi-elec" class="kpi-val c-red">0</div>
+      <div class="kpi-hint">Street wires cut at 75% flood</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Power Freed from Streetlights</div>
+      <div id="kpi-shed" class="kpi-val c-amber">0 kW</div>
+      <div class="kpi-hint">Redirected to water pumps</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Jammed Pump Switches</div>
+      <div id="kpi-stall" class="kpi-val c-cyan">0</div>
+      <div class="kpi-hint">Moved power to backup pumps</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Saved Locally (Waiting Upload)</div>
+      <div id="kpi-pending" class="kpi-val c-amber">0</div>
+      <div class="kpi-hint">Safe in SQLite WAL on devices</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Rebuilt from Dead Nodes</div>
+      <div id="kpi-raid" class="kpi-val c-purple">0</div>
+      <div class="kpi-hint">Solved via outside RAID math</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Verified in City Cloud</div>
+      <div id="kpi-cloud" class="kpi-val c-green">0</div>
+      <div class="kpi-hint">Total reclaimed events</div>
+    </div>
+  </section>
+
+  <section class="main-grid">
+    <div class="card">
+      <div class="card-title">
+        <span>Live Ward Map (Bellandur Low-Lying Bowl)</span>
+        <span id="rain-badge" class="card-sub">Rain: 18 mm/hr</span>
+      </div>
+      <div class="card-explain">
+        Each circle is a storm drain (% full). Hover any drain for details. Purple towers at the top are dry-ground backups outside the flood zone.
+      </div>
+      <svg id="ward-map" viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="legend">
+        <span><i class="dot" style="background:#22d3ee"></i>Normal (&lt;55% water)</span>
+        <span><i class="dot" style="background:#f59e0b"></i>High Water (Bidding for pump kW)</span>
+        <span><i class="dot" style="background:#ef4444"></i>Flooded &ge;75% (Street wire cut to 0V!)</span>
+        <span><i class="dot" style="background:#10b981"></i>Green Ring = Sump Pump ON</span>
+        <span><i class="dot" style="background:#475569"></i>Dead / Damaged Node</span>
+      </div>
+    </div>
+
+    <div class="controls-stack">
+      <div class="card">
+        <div class="card-title">
+          <span>Step 1: Break Things (Test Disasters)</span>
+        </div>
+        <div class="btn-grid">
+          <button class="btn btn-warn" onclick="triggerWithStory('/api/chaos/blackout', 'Blackout! Internet & main grid cut (3 missed SCADA pings). Substations switched to battery UPS and LoRa radio.')">
+            <span class="btn-title">1. Cut Power &amp; Internet</span>
+            <span class="btn-desc">Cloud goes blind; edge runs on battery</span>
+          </button>
+          <button class="btn btn-warn" onclick="triggerWithStory('/api/chaos/monsoon', 'Monsoon Surge! Drains hit 75% water. Live street wires automatically cut to 0V before electrocution, and streetlights turn off to run pumps.')">
+            <span class="btn-title">2. Heavy Flood Surge (75%)</span>
+            <span class="btn-desc">Cuts live wires + powers sump pumps</span>
+          </button>
+          <button class="btn btn-warn" onclick="triggerWithStory('/api/chaos/stall', 'Pump Motor Jammed! High current spike detected with no water drop — power automatically shifted to the adjacent backup pump.')">
+            <span class="btn-title">3. Jam a Water Pump</span>
+            <span class="btn-desc">Auto-switches to backup bypass pump</span>
+          </button>
+          <button class="btn btn-danger" onclick="triggerWithStory('/api/chaos/kill_subset', 'Substation S02 & 6 Drains Destroyed (0% power)! Their local flash is gone, but XOR backup math already escaped to dry-zone vault V-ORR.')">
+            <span class="btn-title">4. Kill S02 + 6 Drains</span>
+            <span class="btn-desc">0% power; proves outside RAID recovery</span>
+          </button>
+          <button class="btn btn-danger" onclick="triggerWithStory('/api/chaos/cataclysm', 'Total Ward Wipeout! ALL 24 drains & 4 substations died. Emergency Mayday escaped outside; waterproof FRAM chips hold final state.', {earthquake:false})">
+            <span class="btn-title">5. Wipe Out ALL Nodes</span>
+            <span class="btn-desc">Destroys above &amp; below ground nodes</span>
+          </button>
+          <button class="btn btn-purple" onclick="triggerWithStory('/api/chaos/cataclysm', 'Massive Earthquake! Fired P-wave Mayday alert milliseconds before crushing half of local FRAM chips.', {earthquake:true})">
+            <span class="btn-title">6. Earthquake (Crush Chips)</span>
+            <span class="btn-desc">Crushes FRAM; relies on Mayday + physics</span>
+          </button>
+        </div>
+        <button id="btn-naive" class="btn btn-warn btn-center" style="width:100%; margin-top:8px;" onclick="triggerWithStory('/api/chaos/naive_relay', 'Comparing rejected naive 70% relays: turning pumps on together spikes inrush current and overloads the battery transformer!')">
+          Compare Old System: Naive 70% Relays (Causes Transformer Brownout)
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Step 2: Reclaim Missing Data (0 Lost Bytes)</span>
+        </div>
+        <div class="btn-grid">
+          <button class="btn btn-purple" onclick="postRecovery('/api/recover/raid')">
+            <span class="btn-title">A. Rebuild via Outside Math</span>
+            <span class="btn-desc">Solve XOR RAID + Mayday at dry vaults</span>
+          </button>
+          <button class="btn btn-primary" onclick="postRecovery('/api/recover/bus_mule')">
+            <span class="btn-title">B. Deliver BMTC Bus Data</span>
+            <span class="btn-desc">Bus leaves dead zone &amp; uploads logs</span>
+          </button>
+          <button class="btn btn-primary" onclick="postRecovery('/api/recover/nfc_drone')">
+            <span class="btn-title">C. Scan Dead Nodes (Drone)</span>
+            <span class="btn-desc">Wireless zero-power FRAM chip scan</span>
+          </button>
+          <button class="btn btn-primary" onclick="postRecovery('/api/recover/boundary_physics')">
+            <span class="btn-title">D. Fill Silent Gap (Physics)</span>
+            <span class="btn-desc">Estimate from outer water + 11kV gauges</span>
+          </button>
+        </div>
+        <button class="btn btn-success btn-center" style="width:100%; margin-top:8px;" onclick="postRecovery('/api/recover/restore_all')">
+          E. Restore Power &amp; Internet (Upload All Saved Logs &amp; Verify 0 Gaps)
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>4 Substations • Battery &amp; Power Sharing</span>
+        </div>
+        <div id="sub-cards" class="sub-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:14px;">
+    <div class="card-title">
+      <span>12 Sump Pumps • Water Drainage, Motor Current (Amps) &amp; Backup Switching</span>
+      <span id="pump-summary" class="card-sub">0 Running</span>
+    </div>
+    <div class="card-explain">
+      During a blackout, substations turn off streetlights (+18 kW) and start at most 2 pumps at a time so transformers don't overload. If a pump jams (high Amps), power shifts to its bypass partner.
+    </div>
+    <div class="table-wrap">
+      <table class="pump-table">
+        <thead>
+          <tr>
+            <th>Pump</th>
+            <th>Drain</th>
+            <th>Water Level</th>
+            <th>Street Wire</th>
+            <th>Motor Current</th>
+            <th>Runtime Logged</th>
+            <th>Backup Partner</th>
+            <th>Status / Decision</th>
+          </tr>
+        </thead>
+        <tbody id="pump-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pipeline-grid">
+    <div class="card">
+      <div class="card-title">
+        <span>Where Data Lives Offline: 1. Local Device Flash</span>
+      </div>
+      <div class="card-explain">Saved safely on disk (SQLite WAL + zero-power FRAM). Yellow = waiting for internet; Red = node destroyed.</div>
+      <div id="edge-stats" class="stat-row"></div>
+      <div id="edge-logs" class="log-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>2. Outside Backup (Dry Vaults &amp; Bus)</span>
+      </div>
+      <div class="card-explain">Backup math shards (A ⊕ B) sent 2–5 km out of the flood zone + collected by passing BMTC buses.</div>
+      <div id="vault-stats" class="stat-row"></div>
+      <div id="vault-logs" class="log-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>3. City Cloud Dashboard (Reclaimed Truth)</span>
+      </div>
+      <div class="card-explain">Freezes during blackout, then fills back in from all 4 layers with a verified zero-gap hash check.</div>
+      <div id="cloud-banner"></div>
+      <div id="cloud-logs" class="log-list"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">
+      <span>Storm Rewind Slider (Inspect Any Step)</span>
+      <span id="scrubber-label" class="card-sub">Step #0</span>
+    </div>
+    <div class="scrubber-bar">
+      <input id="tick-scrubber" type="range" min="0" max="1" value="1" oninput="renderScrubber()" />
+      <button class="btn btn-center" onclick="resetScrubber()">Jump to Latest</button>
+    </div>
+    <div id="scrubber-events" class="log-list" style="margin-top:8px; max-height:150px;"></div>
+  </section>
+
+  <script src="/app.js"></script>
+</body>
+</html>
