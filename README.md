@@ -1,50 +1,48 @@
-# NeroX • Resilient Flood, Seismic & Self-Healing Mesh City Brain
+# 🌊 NeroX • Resilient Flood, Seismic & Self-Healing Mesh City Brain
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/RaghviK-08/NeroX)
-&nbsp;
-[![Open Live App](https://img.shields.io/badge/LIVE_WEB_APP-Open_on_Render-00C853?style=for-the-badge&logo=render&logoColor=white)](https://nerox-city-brain-qt2l.onrender.com/)
-&nbsp;
-![Version](https://img.shields.io/badge/City_Brain-v2.0-00E5FF?style=for-the-badge)
 
-> **Direct Access:** You can directly open and test the live deployed application right now via **[https://nerox-city-brain-qt2l.onrender.com/](https://nerox-city-brain-qt2l.onrender.com/)** — no local setup required.
+> [!TIP]
+> **🚀 Launch Live Web App Directly:** **[https://nerox-city-brain-qt2l.onrender.com/](https://nerox-city-brain-qt2l.onrender.com/)** — No installation required. Open directly in your browser to test the full Command Center and Citizen Watch portals.
 
 **Target Basin:** Bellandur Watershed • Bengaluru (`Bellandur`, `Ecospace`, `Iblur`, `Agara`)
 
-> **What Makes NeroX Special:** Conventional smart-city systems go blind the moment a storm knocks out cellular towers and grid substations—leaving live 230V wires submerged in floodwater and losing critical disaster telemetry. **NeroX flips the architecture:** edge nodes make life-saving electrical and hydraulic decisions in **< 15 ms with zero cloud connectivity**, harvest power directly from the floodwater itself, heal physical and RF damage autonomously, and guarantee **zero-data-loss SHA-256 recovery** even after a total basin wipeout.
+> [!IMPORTANT]
+> **What Makes NeroX Special:** Conventional smart-city systems go blind the moment a storm knocks out cellular towers and grid substations—leaving live 230V wires submerged in floodwater and losing critical disaster telemetry. **NeroX flips the architecture:** edge nodes make life-saving electrical and hydraulic decisions in **`< 15 ms` with zero cloud connectivity**, harvest power directly from the floodwater itself, heal physical and RF damage autonomously, and guarantee **zero-data-loss SHA-256 recovery** even after a total basin wipeout.
 
 ---
 
-## ![01](https://img.shields.io/badge/01-LIVE_LINKS-00B0FF?style=flat-square) Direct Live Render Links for Judges & Users
+## 🟦 01 • Direct Live Render Links for Judges & Users
 
 Open the live Render deployment directly in your browser using any of the links below:
 
 | Portal Mode | Direct Render Link | What It Opens |
 | :--- | :--- | :--- |
-| **Live Web App (Direct Launch)** | **[https://nerox-city-brain-qt2l.onrender.com/](https://nerox-city-brain-qt2l.onrender.com/)** | Main portal with instant 1-click sign-in cards for City Ops Admins & Citizen Watch |
-| **Judge Command Center Auto-Demo** | **[https://nerox-city-brain-qt2l.onrender.com/?demo=judge](https://nerox-city-brain-qt2l.onrender.com/?demo=judge)** | Auto-signs in as Administrator and triggers the live multi-disaster + self-healing showcase |
-| **Citizen Threat & Flood Portal** | **[https://nerox-city-brain-qt2l.onrender.com/?demo=citizen](https://nerox-city-brain-qt2l.onrender.com/?demo=citizen)** | Opens **NeroX Public Watch** with live ward warnings, seismic PGA readings & dry shelters |
+| **🌐 Live Web App (Direct Launch)** | **[https://nerox-city-brain-qt2l.onrender.com/](https://nerox-city-brain-qt2l.onrender.com/)** | Main portal with instant 1-click sign-in cards for City Ops Admins & Citizen Watch |
+| **🛡️ Judge Command Center Auto-Demo** | **[https://nerox-city-brain-qt2l.onrender.com/?demo=judge](https://nerox-city-brain-qt2l.onrender.com/?demo=judge)** | Auto-signs in as Administrator and triggers the live multi-disaster + self-healing showcase |
+| **📢 Citizen Threat & Flood Portal** | **[https://nerox-city-brain-qt2l.onrender.com/?demo=citizen](https://nerox-city-brain-qt2l.onrender.com/?demo=citizen)** | Opens **NeroX Public Watch** with live ward warnings, seismic PGA readings & dry shelters |
 
 *(Note: If you deploy your own copy via the **Deploy to Render** button above, replace the domain with `https://<your-app-url>`—all `?demo=judge` and `?demo=citizen` routes work identically.)*
 
 ---
 
-## ![02](https://img.shields.io/badge/02-MATERIALS-7C4DFF?style=flat-square) Special Materials & Engineered Hardware Stack
+## 🟪 02 • Special Materials & Engineered Hardware Stack
 
 NeroX pairs autonomous software with disaster-hardened materials so field nodes survive submersion, seismic shock, electrical surges, and complete power blackouts:
 
 | Material / Component | Deployment Zone | Physical & Engineering Role | Failure Mode Prevented |
 | :--- | :--- | :--- | :--- |
-| **Nanomaterial & Self-Healing Polymers** | Outer enclosures, gasket seals & flexible PCB traces (`D01`–`D24`, `H01`–`H02`) | Autonomous micro-encapsulated polymer matrix and conductive nano-fillers bridge cracks, reseal waterproofing, and restore broken electrical traces (`0% -> 100%` tracked live per node) after seismic or debris impact | Water ingress, short-circuits, and permanent PCB trace fractures during earthquakes (`M5.4+`) or heavy flood debris strikes |
-| **Heat-Resistant FRAM (Ferroelectric RAM)** | Underground sensor chambers beneath all 24 drain nodes | Non-volatile ferroelectric memory requiring near-zero write energy (`< 1 µA` standby), high write endurance (`10^14` cycles), and thermal stability under fire, surge, or total power loss | Total telemetry wipeout when surface batteries die, flash memory corrupts, or surface nodes are physically destroyed |
-| **Underground RCC (Reinforced Cement Concrete) Vault Armor** | Sub-surface drainage pits (`D01`–`D24`) & Dry-Zone Vaults (`V-ORR`, `V-HSR`) | High-density waterproofed Reinforced Cement Concrete housing shields the FRAM module and core sensors from hydrostatic crushing pressure, collapsing debris, and surface heat | Crushing of underground electronics by flooded road loads, sinkholes, or structural collapse |
-| **LiFePO4 (Lithium Iron Phosphate) Battery Cells** | High-elevation repeater nodes (`H01`, `H02`) & backup controllers | Chemically stable, non-combustible high-cycle battery chemistry paired with Solar PV for sustained off-grid operation without thermal runaway risk | Battery fire/swelling in high-humidity storm environments and rapid capacity loss during multi-day grid blackouts |
-| **Monocrystalline Solar PV Arrays** | High-elevation repeaters (`H01`, `H02`) above flood line | Continuous daytime energy harvesting (`kWh`) keeping backbone RF repeaters and dry-vault relays independent of municipal substations | Communication blackout when low-lying substations (`S01`–`S04`) trip or flood |
-| **Micro-Hydraulic Flood Turbines** | Low-elevation storm drains (`D01`–`D24`) | Converts rushing stormwater head and flow velocity directly into electrical power (`hydraulic_kw` / `kWh`) to run sensors and pump controllers | Node power starvation during prolonged cloudbursts when solar irradiance is near zero |
-| **Solid-State Zero-Cross Isolation Relays** | Streetlight feeders & 230V distribution lines | High-speed solid-state cutoff switches that drop submerged street lines from `230V` to `0V` in `< 15 ms` and divert freed kW to sump pumps | Fatal waterborne electrocutions and transformer overload brownouts during flash floods |
+| **🧬 Nanomaterial & Self-Healing Polymers** | Outer enclosures, gasket seals & flexible PCB traces (`D01`–`D24`, `H01`–`H02`) | Autonomous micro-encapsulated polymer matrix and conductive nano-fillers bridge cracks, reseal waterproofing, and restore broken electrical traces (`0% -> 100%` tracked live per node) after seismic or debris impact | Water ingress, short-circuits, and permanent PCB trace fractures during earthquakes (`M5.4+`) or heavy flood debris strikes |
+| **🔥 Heat-Resistant FRAM (Ferroelectric RAM)** | Underground sensor chambers beneath all 24 drain nodes | Non-volatile ferroelectric memory requiring near-zero write energy (`< 1 µA` standby), high write endurance (`10^14` cycles), and thermal stability under fire, surge, or total power loss | Total telemetry wipeout when surface batteries die, flash memory corrupts, or surface nodes are physically destroyed |
+| **🏗️ Underground RCC (Reinforced Cement Concrete) Vault Armor** | Sub-surface drainage pits (`D01`–`D24`) & Dry-Zone Vaults (`V-ORR`, `V-HSR`) | High-density waterproofed Reinforced Cement Concrete housing shields the FRAM module and core sensors from hydrostatic crushing pressure, collapsing debris, and surface heat | Crushing of underground electronics by flooded road loads, sinkholes, or structural collapse |
+| **🔋 LiFePO4 (Lithium Iron Phosphate) Battery Cells** | High-elevation repeater nodes (`H01`, `H02`) & backup controllers | Chemically stable, non-combustible high-cycle battery chemistry paired with Solar PV for sustained off-grid operation without thermal runaway risk | Battery fire/swelling in high-humidity storm environments and rapid capacity loss during multi-day grid blackouts |
+| **☀️ Monocrystalline Solar PV Arrays** | High-elevation repeaters (`H01`, `H02`) above flood line | Continuous daytime energy harvesting (`kWh`) keeping backbone RF repeaters and dry-vault relays independent of municipal substations | Communication blackout when low-lying substations (`S01`–`S04`) trip or flood |
+| **💧 Micro-Hydraulic Flood Turbines** | Low-elevation storm drains (`D01`–`D24`) | Converts rushing stormwater head and flow velocity directly into electrical power (`hydraulic_kw` / `kWh`) to run sensors and pump controllers | Node power starvation during prolonged cloudbursts when solar irradiance is near zero |
+| **⚡ Solid-State Zero-Cross Isolation Relays** | Streetlight feeders & 230V distribution lines | High-speed solid-state cutoff switches that drop submerged street lines from `230V` to `0V` in `< 15 ms` and divert freed kW to sump pumps | Fatal waterborne electrocutions and transformer overload brownouts during flash floods |
 
 ---
 
-## ![03](https://img.shields.io/badge/03-MECHANISM-00C853?style=flat-square) End-to-End Mechanism of Working
+## 🟩 03 • End-to-End Mechanism of Working
 
 NeroX operates as a **closed-loop, five-stage autonomous pipeline** that transitions seamlessly from normal monitoring to off-grid survival and zero-loss data reconstruction:
 
@@ -75,30 +73,30 @@ Even during a **total basin wipeout** where all 32 surface nodes lose power and 
 
 ---
 
-## ![04](https://img.shields.io/badge/04-BENCHMARK-FF6D00?style=flat-square) Why NeroX Beats Legacy Smart-City Grids
+## 🟧 04 • Why NeroX Beats Legacy Smart-City Grids
 
 | Failure Scenario | Legacy Smart-City Telemetry | NeroX Autonomous City Brain |
 | :--- | :--- | :--- |
-| **Submerged Street Power Lines** | Stay live at 230V during cloud/SCADA outages, causing fatal electrocutions | **`< 15 ms` local edge cutoff to `0V`** at `>= 75%` water; freed streetlight power feeds pumps |
-| **Grid & Cellular Blackout** | Sensors and relays go offline; pumps stall without remote commands | **Solar PV + Hydraulic Flood Turbines + Self-Healing RF Mesh** operate fully off-grid |
-| **Sump Pump Motor Jam** | Pump burns out or stalls silently, flooding the ward | **Real-time current sensing (`> 18A`)** auto-shifts drainage load to a paired backup pump |
-| **Physical / Seismic Casing Damage** | Water ingress destroys PCB traces; requires manual hardware replacement | **Nanomaterial self-healing polymers** autonomously seal micro-fractures and restore traces |
-| **Catastrophic Node Wipeout** | Blackout telemetry is permanently lost | **Underground RCC FRAM + Dry-Vault XOR RAID + Bus Mule + Drone Scan** rebuilds 100% of logs |
+| **⚡ Submerged Street Power Lines** | Stay live at 230V during cloud/SCADA outages, causing fatal electrocutions | **`< 15 ms` local edge cutoff to `0V`** at `>= 75%` water; freed streetlight power feeds pumps |
+| **📡 Grid & Cellular Blackout** | Sensors and relays go offline; pumps stall without remote commands | **Solar PV + Hydraulic Flood Turbines + Self-Healing RF Mesh** operate fully off-grid |
+| **⚙️ Sump Pump Motor Jam** | Pump burns out or stalls silently, flooding the ward | **Real-time current sensing (`> 18A`)** auto-shifts drainage load to a paired backup pump |
+| **🧱 Physical / Seismic Casing Damage** | Water ingress destroys PCB traces; requires manual hardware replacement | **Nanomaterial self-healing polymers** autonomously seal micro-fractures and restore traces |
+| **💾 Catastrophic Node Wipeout** | Blackout telemetry is permanently lost | **Underground RCC FRAM + Dry-Vault XOR RAID + Bus Mule + Drone Scan** rebuilds 100% of logs |
 
 ---
 
-## ![05](https://img.shields.io/badge/05-ACCESS-2979FF?style=flat-square) Portal Roles & Demo Credentials
+## 🔑 05 • Portal Roles & Demo Credentials
 
 | Role | Access Scope | Demo Credentials |
 | :--- | :--- | :--- |
-| **Administrator (City Ops)** | Full 32-node topology map, disaster injection, pump & mesh telemetry, recovery stage timer, alert dispatch & AI Co-Pilot | `admin` / `nerox2026` *(or 1-click cards: `ridhima`, `pritika`, `raghvi`)* |
-| **Citizen / Public Watch** | Live flood & earthquake alerts, ward safety levels, dry-zone shelters & official news feed | `citizen` / `floodwatch2026` |
+| **🛡️ Administrator (City Ops)** | Full 32-node topology map, disaster injection, pump & mesh telemetry, recovery stage timer, alert dispatch & AI Co-Pilot | `admin` / `nerox2026` *(or 1-click cards: `ridhima`, `pritika`, `raghvi`)* |
+| **📢 Citizen / Public Watch** | Live flood & earthquake alerts, ward safety levels, dry-zone shelters & official news feed | `citizen` / `floodwatch2026` |
 
 ---
 
-## ![06](https://img.shields.io/badge/06-LOCAL_SETUP-37474F?style=flat-square) Quick Start & Test Suite (Local)
+## 💻 06 • Quick Start & Test Suite (Local)
 
-If you prefer running locally instead of using the [live Render deployment](https://nerox-city-brain-qt2l.onrender.com/):
+If you prefer running locally instead of using the **[live Render deployment](https://nerox-city-brain-qt2l.onrender.com/)**:
 
 ```bash
 pip install -r requirements.txt
