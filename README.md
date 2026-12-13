@@ -2,6 +2,8 @@
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/RaghviK-08/NeroX)
 
+**Quick Jump:** [🟦 Live Demo Links](#-01--direct-live-render-links-for-judges--users) • [🟪 Special Materials](#-02--special-materials--engineered-hardware-stack) • [🟩 How It Works](#-03--end-to-end-mechanism-of-working) • [🟧 Legacy vs. NeroX](#-04--why-nerox-beats-legacy-smart-city-grids) • [🔑 Roles & Logins](#-05--portal-roles--demo-credentials) • [💻 Local Setup & Tests](#-06--quick-start--test-suite-local)
+
 > [!TIP]
 > **🚀 Launch Live Web App Directly:** **[https://nerox-city-brain-qt2l.onrender.com/](https://nerox-city-brain-qt2l.onrender.com/)** — No installation required. Open directly in your browser to test the full Command Center and Citizen Watch portals.
 
