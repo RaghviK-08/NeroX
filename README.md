@@ -1,8 +1,8 @@
-# NeroX • Resilient Flood, Seismic & Self-Healing Mesh City Brain
+# <img src="https://img.shields.io/badge/NeroX-City_Brain_v2.0-00E5FF?style=for-the-badge&logo=fastapi&logoColor=0A192F" alt="NeroX City Brain"/> Resilient Flood, Seismic & Self-Healing Mesh Platform
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/RaghviK-08/NeroX)
 &nbsp;
-[**Launch Live App on Render (`nerox-city-brain-qt2l.onrender.com`)**](https://nerox-city-brain-qt2l.onrender.com/)
+[![Open Live App](https://img.shields.io/badge/LIVE_WEB_APP-nerox--city--brain--qt2l.onrender.com-00C853?style=for-the-badge&logo=render&logoColor=white)](https://nerox-city-brain-qt2l.onrender.com/)
 
 > **Direct Access:** You can directly open and test the live deployed application right now via **[https://nerox-city-brain-qt2l.onrender.com/](https://nerox-city-brain-qt2l.onrender.com/)** — no local setup required.
 
@@ -12,7 +12,7 @@
 
 ---
 
-## Direct Live Render Links for Judges & Users
+## ![Live Demo Links](https://img.shields.io/badge/01-DIRECT_LIVE_RENDER_LINKS_FOR_JUDGES_%26_USERS-00B0FF?style=for-the-badge)
 
 Open the live Render deployment directly in your browser using any of the links below:
 
@@ -26,7 +26,7 @@ Open the live Render deployment directly in your browser using any of the links 
 
 ---
 
-## Special Materials & Engineered Hardware Stack
+## ![Special Materials](https://img.shields.io/badge/02-SPECIAL_MATERIALS_%26_ENGINEERED_HARDWARE_STACK-7C4DFF?style=for-the-badge)
 
 NeroX pairs autonomous software with disaster-hardened materials so field nodes survive submersion, seismic shock, electrical surges, and complete power blackouts:
 
@@ -42,38 +42,38 @@ NeroX pairs autonomous software with disaster-hardened materials so field nodes 
 
 ---
 
-## End-to-End Mechanism of Working
+## ![Mechanism of Working](https://img.shields.io/badge/03-END--TO--END_MECHANISM_OF_WORKING-00C853?style=for-the-badge)
 
 NeroX operates as a **closed-loop, five-stage autonomous pipeline** that transitions seamlessly from normal monitoring to off-grid survival and zero-loss data reconstruction:
 
-### Stage 1: Continuous Multi-Sensor Ingestion & Local Edge Loop (`< 15 ms`)
+### 🟦 Stage 1: Continuous Multi-Sensor Ingestion & Local Edge Loop (`< 15 ms`)
 * **Sensors at every drain node (`D01`–`D24`):** Continuously measure water level (`%`), basin rainfall rate (`mm/hr`), hydraulic flow power (`hydraulic_kw`), sump pump motor current (`Amps`), casing polymer integrity (`%`), and seismic Peak Ground Acceleration (`PGA` in `g`).
 * **Zero-Cloud Edge Execution:** Decisions run directly on the local microcontroller + SQLite WAL / FRAM stack without waiting for cloud round-trips—guaranteeing sub-15 ms reaction even if the internet is completely severed.
 
-### Stage 2: Threshold-Triggered Electrical Safety & Active Drainage
+### 🟥 Stage 2: Threshold-Triggered Electrical Safety & Active Drainage
 * **At `>= 55%` Drain Water Level (Auto-Pump Mode):** Nearby sump pumps automatically engage to evacuate stormwater before street-level overflow occurs.
 * **At `>= 75%` Flood Surge (`0V` Electrocution Cutoff):** Solid-state relays sever 230V street power lines to `0V` in `< 15 ms`, eliminating electrocution hazards in standing water while redirecting freed streetlight power (`kW`) to boost drainage pumping.
 * **At `> 18A` Motor Current (Stall & Jam Bypass):** If debris jams a pump impeller and current spikes past `18A`, the controller isolates the stalled motor and automatically transfers drainage duty to its paired backup partner pump.
 
-### Stage 3: Zoned Power Failover & Self-Healing RF Mesh Routing
+### 🟧 Stage 3: Zoned Power Failover & Self-Healing RF Mesh Routing
 * **Three-Tier Power Survival:** When municipal substations fail, **High-Elevation Solar Nodes (`H01`, `H02`)** run on Solar PV + LiFePO4 reserves, **Low-Elevation Drains (`D01`–`D24`)** harvest **hydraulic pressure** from the floodwater itself, and **Dry-Zone Vaults (`V-ORR`, `V-HSR`)** stay online on high ground.
 * **Dynamic Multi-Hop Mesh Rerouting:** When a substation (e.g., `S02`) or cluster of drains goes offline, surviving nodes dynamically discover alternate RF paths via neighboring drains and high-elevation solar repeaters—routing packets out to the dry vaults.
 * **Autonomous Polymer Self-Healing:** If seismic shaking (`M5.4`) or debris cracks a node enclosure, nanomaterial polymers initiate autonomous trace and seal repair (`Recovering -> Recovered`) tracked live on the Command Center timer.
 
-### Stage 4: Four-Layer Zero-Data-Loss Telemetry Survival & Reconstruction
+### 🟪 Stage 4: Four-Layer Zero-Data-Loss Telemetry Survival & Reconstruction
 Even during a **total basin wipeout** where all 32 surface nodes lose power and connectivity, zero data is lost:
 1. **Last-Node Underground Survival:** Underground RCC-armored **heat-resistant FRAM** continues logging critical local telemetry with near-zero power draw.
 2. **Dry-Vault XOR RAID Math (2–5 km Away):** Parity shards transmitted prior to failure are mathematically solved at high-ground vaults (`V-ORR`, `V-HSR`) to rebuild missing data from dead nodes.
 3. **BMTC Bus Data Mule & Drone FRAM Scan:** Passing transit buses sweep trapped local blackout bundles, while post-storm drones perform wireless low-power reads of underground RCC FRAM chips.
 4. **Physics Interpolation & SHA-256 Cloud Reconciliation:** Any crushed micro-intervals are filled via hydraulic physics models, and all four recovery layers merge into the City Cloud with a **verified zero-gap SHA-256 cryptographic check**.
 
-### Stage 5: Dual-Lens Command & Citizen Alert Dispatch
+### 🟩 Stage 5: Dual-Lens Command & Citizen Alert Dispatch
 * **City Ops Command Center:** Operators inspect the 32-node live topology, inject simulated disasters, track per-node recovery times, run **NeroX AI Co-Pilot** forensic/red-team audits, and broadcast ward-level alerts.
 * **NeroX Public Watch (Citizen Portal):** Citizens receive verified `ADVISORY`, `HIGH WARNING`, and `CRITICAL EMERGENCY` bulletins, live rainfall/water/PGA metrics, and turn-by-turn guidance to high-ground dry shelters (`V-ORR` & `V-HSR`) that never flood.
 
 ---
 
-## Why NeroX Beats Legacy Smart-City Grids
+## ![Legacy Comparison](https://img.shields.io/badge/04-WHY_NEROX_BEATS_LEGACY_SMART--CITY_GRIDS-FF6D00?style=for-the-badge)
 
 | Failure Scenario | Legacy Smart-City Telemetry | NeroX Autonomous City Brain |
 | :--- | :--- | :--- |
@@ -85,7 +85,7 @@ Even during a **total basin wipeout** where all 32 surface nodes lose power and 
 
 ---
 
-## Portal Roles & Demo Credentials
+## ![Roles & Credentials](https://img.shields.io/badge/05-PORTAL_ROLES_%26_DEMO_CREDENTIALS-2979FF?style=for-the-badge)
 
 | Role | Access Scope | Demo Credentials |
 | :--- | :--- | :--- |
@@ -94,7 +94,7 @@ Even during a **total basin wipeout** where all 32 surface nodes lose power and 
 
 ---
 
-## Quick Start (Local Development)
+## ![Quick Start](https://img.shields.io/badge/06-QUICK_START_%26_TEST_SUITE_(LOCAL)-37474F?style=for-the-badge)
 
 If you prefer running locally instead of using the [live Render deployment](https://nerox-city-brain-qt2l.onrender.com/):
 
