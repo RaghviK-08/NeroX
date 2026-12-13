@@ -626,6 +626,61 @@
       e.target.textContent = darkTiles ? "Map Theme: Dark" : "Map Theme: Street";
     });
 
+    function setOfflineMeshState(isOffline, reasonText) {
+      if (offlineMeshOnly === isOffline) return;
+      offlineMeshOnly = isOffline;
+      const btn = document.getElementById("toggleOfflineMeshBtn");
+      const bannerEl = document.getElementById("offlineMeshBanner");
+      if (offlineMeshOnly) {
+        btn.textContent = "Citizen Broadcast: OFFLINE LoRa / SMS MESH (AUTO)";
+        btn.style.borderColor = "#f59e0b";
+        btn.style.color = "#fcd34d";
+        bannerEl.style.display = "block";
+        document.getElementById("gpsStatus").textContent = "OFFLINE LORA / SMS BEACON";
+        document.getElementById("gpsAccuracy").textContent =
+          reasonText || "Grid/Cloud offline: routing citizens to dry shelters V-ORR (924m) & V-HSR (921m) via local RF mesh.";
+      } else {
+        btn.textContent = "Citizen Broadcast: Cellular + Mesh";
+        btn.style.borderColor = "#334155";
+        btn.style.color = "#e2e8f0";
+        bannerEl.style.display = "none";
+        document.getElementById("gpsStatus").textContent = "FIELD REFERENCE (BELLANDUR)";
+        document.getElementById("gpsAccuracy").textContent = "Click map or 'Request Live GPS' to update";
+      }
+    }
+
+    async function syncSystemOfflineStatus() {
+      if (!navigator.onLine) {
+        setOfflineMeshState(true, "Browser offline: using cached waypoints & local RF mesh beacons (H01/H02).");
+        return;
+      }
+      const token =
+        localStorage.getItem("nerox_token") ||
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("nerox_token") ||
+        "";
+      if (!token) return;
+      try {
+        const res = await fetch("/api/user/feed", {
+          headers: { Authorization: "Bearer " + token }
+        });
+        if (!res.ok) return;
+        const feed = await res.json();
+        const risk = (feed.overall_risk || "").toUpperCase();
+        const sysOffline = risk === "ALERT" || risk === "WIPEOUT" || risk === "EMERGENCY";
+        setOfflineMeshState(
+          sysOffline,
+          `System status ${risk}: Cellular/SCADA degraded — LoRa/SMS mesh guiding citizens to V-ORR & V-HSR.`
+        );
+      } catch (_) {
+        setOfflineMeshState(true, "Server unreachable: switched automatically to offline cached LoRa/SMS shelter map.");
+      }
+    }
+
+    window.addEventListener("offline", () => setOfflineMeshState(true));
+    window.addEventListener("online", syncSystemOfflineStatus);
+    setInterval(syncSystemOfflineStatus, 3000);
+
     function requestRealGPS() {
       if (!("geolocation" in navigator)) {
         document.getElementById("gpsStatus").textContent = "Geolocation Unsupported";
@@ -647,6 +702,7 @@
     document.getElementById("locateBtn").addEventListener("click", requestRealGPS);
 
     updatePosition(latestPos.lat, latestPos.lng, 15, "FIELD REFERENCE (BELLANDUR)", false);
+    syncSystemOfflineStatus();
     requestRealGPS();
   </script>
 </body>
