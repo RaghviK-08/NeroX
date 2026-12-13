@@ -1,8 +1,10 @@
-# <img src="https://img.shields.io/badge/NeroX-City_Brain_v2.0-00E5FF?style=for-the-badge&logo=fastapi&logoColor=0A192F" alt="NeroX City Brain"/> Resilient Flood, Seismic & Self-Healing Mesh Platform
+# NeroX • Resilient Flood, Seismic & Self-Healing Mesh City Brain
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/RaghviK-08/NeroX)
 &nbsp;
-[![Open Live App](https://img.shields.io/badge/LIVE_WEB_APP-nerox--city--brain--qt2l.onrender.com-00C853?style=for-the-badge&logo=render&logoColor=white)](https://nerox-city-brain-qt2l.onrender.com/)
+[![Open Live App](https://img.shields.io/badge/LIVE_WEB_APP-Open_on_Render-00C853?style=for-the-badge&logo=render&logoColor=white)](https://nerox-city-brain-qt2l.onrender.com/)
+&nbsp;
+![Version](https://img.shields.io/badge/City_Brain-v2.0-00E5FF?style=for-the-badge)
 
 > **Direct Access:** You can directly open and test the live deployed application right now via **[https://nerox-city-brain-qt2l.onrender.com/](https://nerox-city-brain-qt2l.onrender.com/)** — no local setup required.
 
@@ -12,7 +14,7 @@
 
 ---
 
-## ![Live Demo Links](https://img.shields.io/badge/01-DIRECT_LIVE_RENDER_LINKS_FOR_JUDGES_%26_USERS-00B0FF?style=for-the-badge)
+## ![01](https://img.shields.io/badge/01-LIVE_LINKS-00B0FF?style=flat-square) Direct Live Render Links for Judges & Users
 
 Open the live Render deployment directly in your browser using any of the links below:
 
@@ -26,7 +28,7 @@ Open the live Render deployment directly in your browser using any of the links 
 
 ---
 
-## ![Special Materials](https://img.shields.io/badge/02-SPECIAL_MATERIALS_%26_ENGINEERED_HARDWARE_STACK-7C4DFF?style=for-the-badge)
+## ![02](https://img.shields.io/badge/02-MATERIALS-7C4DFF?style=flat-square) Special Materials & Engineered Hardware Stack
 
 NeroX pairs autonomous software with disaster-hardened materials so field nodes survive submersion, seismic shock, electrical surges, and complete power blackouts:
 
@@ -42,7 +44,7 @@ NeroX pairs autonomous software with disaster-hardened materials so field nodes 
 
 ---
 
-## ![Mechanism of Working](https://img.shields.io/badge/03-END--TO--END_MECHANISM_OF_WORKING-00C853?style=for-the-badge)
+## ![03](https://img.shields.io/badge/03-MECHANISM-00C853?style=flat-square) End-to-End Mechanism of Working
 
 NeroX operates as a **closed-loop, five-stage autonomous pipeline** that transitions seamlessly from normal monitoring to off-grid survival and zero-loss data reconstruction:
 
@@ -73,7 +75,7 @@ Even during a **total basin wipeout** where all 32 surface nodes lose power and 
 
 ---
 
-## ![Legacy Comparison](https://img.shields.io/badge/04-WHY_NEROX_BEATS_LEGACY_SMART--CITY_GRIDS-FF6D00?style=for-the-badge)
+## ![04](https://img.shields.io/badge/04-BENCHMARK-FF6D00?style=flat-square) Why NeroX Beats Legacy Smart-City Grids
 
 | Failure Scenario | Legacy Smart-City Telemetry | NeroX Autonomous City Brain |
 | :--- | :--- | :--- |
@@ -85,7 +87,7 @@ Even during a **total basin wipeout** where all 32 surface nodes lose power and 
 
 ---
 
-## ![Roles & Credentials](https://img.shields.io/badge/05-PORTAL_ROLES_%26_DEMO_CREDENTIALS-2979FF?style=for-the-badge)
+## ![05](https://img.shields.io/badge/05-ACCESS-2979FF?style=flat-square) Portal Roles & Demo Credentials
 
 | Role | Access Scope | Demo Credentials |
 | :--- | :--- | :--- |
@@ -94,7 +96,7 @@ Even during a **total basin wipeout** where all 32 surface nodes lose power and 
 
 ---
 
-## ![Quick Start](https://img.shields.io/badge/06-QUICK_START_%26_TEST_SUITE_(LOCAL)-37474F?style=for-the-badge)
+## ![06](https://img.shields.io/badge/06-LOCAL_SETUP-37474F?style=flat-square) Quick Start & Test Suite (Local)
 
 If you prefer running locally instead of using the [live Render deployment](https://nerox-city-brain-qt2l.onrender.com/):
 
