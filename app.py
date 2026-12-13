@@ -1477,6 +1477,8 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
             "flooded_drains": flooded_drains,
             "bmtc_bus_buffer": sim.bmtc_bus_buffer,
             "bmtc_bus_deliveries": sim.bmtc_bus_deliveries,
+            "power_freed_kw": sim.power_freed_kw,
+            "saved_locally_waiting": sim.saved_locally_waiting,
             "last_event_banner": sim.last_event_banner,
             "client_hint": req.telemetry,
         }
@@ -1491,7 +1493,7 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
         cascade_msg = (
             f"[LOCAL EDGE BRAIN • Step #{live_snap['step_num']}] CRITICAL SURGE: {len(flooded_drains)} drains "
             f"({', '.join(flooded_drains[:5])}) >=75% (peak {water}%). Local relays tripped 230V street wires to 0V, "
-            f"redirecting +{sim.power_freed_kw} kW to {len(running_pumps)} active pumps without cloud commands."
+            f"redirecting +{live_snap['power_freed_kw']} kW to {len(running_pumps)} active pumps without cloud commands."
         )
     elif high_drains:
         cascade_msg = (
@@ -1524,7 +1526,7 @@ def run_city_brain(req: CityBrainRequest) -> UnifiedCityBrainResponse:
 
     if "forensic" in prompt_lc or "reconstruct" in prompt_lc or "fram" in prompt_lc:
         forensic_text = (
-            f"Offline Forensic Buffer (Step #{live_snap['step_num']}): {sim.saved_locally_waiting} events locked in SQLite WAL + "
+            f"Offline Forensic Buffer (Step #{live_snap['step_num']}): {live_snap['saved_locally_waiting']} events locked in SQLite WAL + "
             f"underground RCC FRAM chips, mirrored via XOR shards at V-ORR/V-HSR and queued ({live_snap['bmtc_bus_buffer']} packets) "
             "on the BMTC bus data mule for SHA-256 cloud reconciliation."
         )
