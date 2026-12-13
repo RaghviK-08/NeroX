@@ -64,6 +64,18 @@
     .val { font-size: 16.5px; font-weight: 700; margin-top: 5px; color: #38bdf8; }
     .sub { font-size: 11.5px; color: #94a3b8; margin-top: 4px; }
 
+    .offline-banner {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
     .toolbar-strip {
       display: flex;
       justify-content: space-between;
@@ -96,6 +108,11 @@
       border: 1px solid #334155;
       z-index: 1;
       cursor: crosshair;
+      background-color: #061024;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 36px 36px;
     }
 
     .sidebar-panel {
@@ -204,9 +221,13 @@
   </header>
 
   <main class="container">
+    <div id="offlineMeshBanner" class="offline-banner">
+      <strong>OFFLINE LORA / SMS MESH BROADCAST ACTIVE:</strong> Cellular &amp; cloud internet simulated down. Local RF mesh beacons (H01/H02) and offline cached waypoints are routing citizens to dry-zone shelters <strong>V-ORR (924m)</strong> &amp; <strong>V-HSR (921m)</strong> and warning of 0V flood-cutoff zones.
+    </div>
+
     <div class="kpi-grid">
       <div class="card">
-        <div class="label">Location Mode</div>
+        <div class="label">Location &amp; Broadcast Mode</div>
         <div id="gpsStatus" class="val">Field Reference Active</div>
         <div id="gpsAccuracy" class="sub">Click map or 'Request Live GPS' to update</div>
       </div>
@@ -240,6 +261,7 @@
         <button class="btn" type="button" onclick="flyToPoint(12.9222, 77.6570, 16)">Iblur &amp; Agara</button>
       </div>
       <div class="toolbar-group">
+        <button id="toggleOfflineMeshBtn" class="btn" type="button">Citizen Broadcast: Cellular + Mesh</button>
         <button id="toggleRingBtn" class="btn" type="button">Radius Ring: ON (1.5 km)</button>
         <button id="toggleThemeBtn" class="btn" type="button">Map Theme: Street</button>
       </div>
@@ -346,6 +368,10 @@
       attribution: "&copy; OpenStreetMap contributors"
     }).addTo(map);
 
+    tileLayer.on("tileerror", () => {
+      document.getElementById("gpsZoomHint").textContent = "Offline Vector Grid Mode • All Pins & Distances Active";
+    });
+
     const markersById = {};
     const layerGroups = {
       shelter: L.layerGroup().addTo(map),
@@ -378,6 +404,7 @@
     let searchQuery = "";
     let showRadiusRing = true;
     let darkTiles = false;
+    let offlineMeshOnly = false;
 
     function haversineKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
@@ -444,9 +471,13 @@
 
     function updatePosition(lat, lng, accMeters, label, shouldFly = false) {
       latestPos = { lat, lng };
-      document.getElementById("gpsStatus").textContent = label || "PIN UPDATED";
+      if (!offlineMeshOnly) {
+        document.getElementById("gpsStatus").textContent = label || "PIN UPDATED";
+        document.getElementById("gpsAccuracy").textContent = accMeters
+          ? `Accuracy: ±${Math.round(accMeters)} m • Click map to move`
+          : "Click map or drag pin to test any street";
+      }
       document.getElementById("gpsCoords").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-      document.getElementById("gpsAccuracy").textContent = accMeters ? `Accuracy: ±${Math.round(accMeters)} m • Click map to move` : "Click map or drag pin to test any street";
 
       if (!userMarker) {
         userMarker = L.marker([lat, lng], { icon: createPinIcon("user"), draggable: true, zIndexOffset: 1000 })
@@ -516,12 +547,10 @@
       renderDirectory();
     }
 
-    // Click anywhere on the map to move the pin & recalculate nearest shelters/pumps
     map.on("click", (e) => {
       updatePosition(e.latlng.lat, e.latlng.lng, null, "MAP CLICK PIN", false);
     });
 
-    // Search & filter chips
     document.getElementById("assetSearch").addEventListener("input", (e) => {
       searchQuery = e.target.value;
       renderDirectory();
@@ -544,7 +573,6 @@
       });
     });
 
-    // Top & KPI buttons
     document.getElementById("zoomNearestShelterBtn").addEventListener("click", () => {
       if (nearestShelterObj) focusAsset(nearestShelterObj.id);
     });
@@ -562,6 +590,27 @@
     });
     document.getElementById("simBellandurBtn").addEventListener("click", () => {
       updatePosition(12.9265, 77.6778, 12, "SIMULATED BELLANDUR GPS", true);
+    });
+
+    document.getElementById("toggleOfflineMeshBtn").addEventListener("click", (e) => {
+      offlineMeshOnly = !offlineMeshOnly;
+      const bannerEl = document.getElementById("offlineMeshBanner");
+      if (offlineMeshOnly) {
+        e.target.textContent = "Citizen Broadcast: OFFLINE LoRa / SMS MESH";
+        e.target.style.borderColor = "#f59e0b";
+        e.target.style.color = "#fcd34d";
+        bannerEl.style.display = "block";
+        document.getElementById("gpsStatus").textContent = "OFFLINE LORA / SMS BEACON";
+        document.getElementById("gpsAccuracy").textContent =
+          "Cellular down: routing citizens to dry shelters V-ORR (924m) & V-HSR (921m) via local RF mesh.";
+      } else {
+        e.target.textContent = "Citizen Broadcast: Cellular + Mesh";
+        e.target.style.borderColor = "#334155";
+        e.target.style.color = "#e2e8f0";
+        bannerEl.style.display = "none";
+        document.getElementById("gpsStatus").textContent = "FIELD REFERENCE (BELLANDUR)";
+        document.getElementById("gpsAccuracy").textContent = "Click map or 'Request Live GPS' to update";
+      }
     });
 
     document.getElementById("toggleRingBtn").addEventListener("click", (e) => {
@@ -597,7 +646,6 @@
 
     document.getElementById("locateBtn").addEventListener("click", requestRealGPS);
 
-    // Initialize immediately with Bellandur field reference so buttons & distances work right away
     updatePosition(latestPos.lat, latestPos.lng, 15, "FIELD REFERENCE (BELLANDUR)", false);
     requestRealGPS();
   </script>
