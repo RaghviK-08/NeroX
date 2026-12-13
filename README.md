@@ -1,75 +1,87 @@
 # NeroX • Resilient Flood, Seismic & Self-Healing Mesh City Brain
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/RaghviK-08/NeroX)
+&nbsp;
+[**Launch Live App on Render (`nerox-city-brain-qt2l.onrender.com`)**](https://nerox-city-brain-qt2l.onrender.com/)
 
-**Live Deployment:** [nerox-city-brain-qt2l.onrender.com](https://nerox-city-brain-qt2l.onrender.com/)  
+> **Direct Access:** You can directly open and test the live deployed application right now via **[https://nerox-city-brain-qt2l.onrender.com/](https://nerox-city-brain-qt2l.onrender.com/)** — no local setup required.
+
 **Target Basin:** Bellandur Watershed • Bengaluru (`Bellandur`, `Ecospace`, `Iblur`, `Agara`)
 
 > **What Makes NeroX Special:** Conventional smart-city systems go blind the moment a storm knocks out cellular towers and grid substations—leaving live 230V wires submerged in floodwater and losing critical disaster telemetry. **NeroX flips the architecture:** edge nodes make life-saving electrical and hydraulic decisions in **< 15 ms with zero cloud connectivity**, harvest power directly from the floodwater itself, heal physical and RF damage autonomously, and guarantee **zero-data-loss SHA-256 recovery** even after a total basin wipeout.
 
 ---
 
-## Instant Live Demo Links for Judges
+## Direct Live Render Links for Judges & Users
 
-| Portal Mode | Live URL | Experience |
+Open the live Render deployment directly in your browser using any of the links below:
+
+| Portal Mode | Direct Render Link | What It Opens |
 | :--- | :--- | :--- |
-| **Judge Full Command Center Auto-Demo** | `https://nerox-city-brain-qt2l.onrender.com/?demo=judge` | Auto-signs in as Administrator and triggers the live multi-disaster + self-healing showcase |
-| **Citizen Threat & Flood Watch Portal** | `https://nerox-city-brain-qt2l.onrender.com/?demo=citizen` | Opens **NeroX Public Watch** with live ward warnings, seismic PGA readings & dry shelters |
-| **Role Selector & Login Screen** | `https://nerox-city-brain-qt2l.onrender.com/` | Instant 1-click sign-in cards for City Ops Admins & Citizen Watch |
+| **Live Web App (Direct Launch)** | **[https://nerox-city-brain-qt2l.onrender.com/](https://nerox-city-brain-qt2l.onrender.com/)** | Main portal with instant 1-click sign-in cards for City Ops Admins & Citizen Watch |
+| **Judge Command Center Auto-Demo** | **[https://nerox-city-brain-qt2l.onrender.com/?demo=judge](https://nerox-city-brain-qt2l.onrender.com/?demo=judge)** | Auto-signs in as Administrator and triggers the live multi-disaster + self-healing showcase |
+| **Citizen Threat & Flood Portal** | **[https://nerox-city-brain-qt2l.onrender.com/?demo=citizen](https://nerox-city-brain-qt2l.onrender.com/?demo=citizen)** | Opens **NeroX Public Watch** with live ward warnings, seismic PGA readings & dry shelters |
 
-*(Works identically with `https://<your-app-url>` on any newly deployed Render instance.)*
+*(Note: If you deploy your own copy via the **Deploy to Render** button above, replace the domain with `https://<your-app-url>`—all `?demo=judge` and `?demo=citizen` routes work identically.)*
 
 ---
 
-## Why NeroX Is Different: Legacy Grid vs. NeroX City Brain
+## Special Materials & Engineered Hardware Stack
 
-| Failure Mode | Legacy Smart-City Telemetry | NeroX Autonomous City Brain |
-| :--- | :--- | :--- |
-| **Submerged Street Power Lines** | Stay energized at 230V during cloud-to-SCADA outages, causing fatal electrocutions | **< 15 ms local edge cutoff to `0V`** at `>= 75%` water level; freed streetlight power is diverted straight to sump pumps |
-| **Grid & Cellular Blackout** | Sensors and relays go offline; pumps stall without remote commands | **Zoned Solar PV + Hydraulic Flood Turbines + Self-Healing RF Mesh** keep drainage and routing alive off-grid |
-| **Sump Pump Motor Jam** | Pump burns out or stalls silently, flooding the ward | **Real-time current sensing (`> 18A` stall threshold)** auto-switches drainage load to a paired backup pump |
-| **Physical / Seismic Casing Damage** | Water ingress destroys PCB traces; requires manual field replacement | **Nanomaterial & self-healing polymers** autonomously seal micro-fractures and restore conductive traces |
-| **Catastrophic Node Wipeout** | Blackout telemetry is permanently lost | **4-Layer Zero-Loss Pipeline** (Underground RCC FRAM + Dry-Vault XOR RAID + Bus Mule + Drone Scan) reconstructs 100% of data |
+NeroX pairs autonomous software with disaster-hardened materials so field nodes survive submersion, seismic shock, electrical surges, and complete power blackouts:
+
+| Material / Component | Deployment Zone | Physical & Engineering Role | Failure Mode Prevented |
+| :--- | :--- | :--- | :--- |
+| **Nanomaterial & Self-Healing Polymers** | Outer enclosures, gasket seals & flexible PCB traces (`D01`–`D24`, `H01`–`H02`) | Autonomous micro-encapsulated polymer matrix and conductive nano-fillers bridge cracks, reseal waterproofing, and restore broken electrical traces (`0% -> 100%` tracked live per node) after seismic or debris impact | Water ingress, short-circuits, and permanent PCB trace fractures during earthquakes (`M5.4+`) or heavy flood debris strikes |
+| **Heat-Resistant FRAM (Ferroelectric RAM)** | Underground sensor chambers beneath all 24 drain nodes | Non-volatile ferroelectric memory requiring near-zero write energy (`< 1 µA` standby), high write endurance (`10^14` cycles), and thermal stability under fire, surge, or total power loss | Total telemetry wipeout when surface batteries die, flash memory corrupts, or surface nodes are physically destroyed |
+| **Underground RCC (Reinforced Cement Concrete) Vault Armor** | Sub-surface drainage pits (`D01`–`D24`) & Dry-Zone Vaults (`V-ORR`, `V-HSR`) | High-density waterproofed Reinforced Cement Concrete housing shields the FRAM module and core sensors from hydrostatic crushing pressure, collapsing debris, and surface heat | Crushing of underground electronics by flooded road loads, sinkholes, or structural collapse |
+| **LiFePO4 (Lithium Iron Phosphate) Battery Cells** | High-elevation repeater nodes (`H01`, `H02`) & backup controllers | Chemically stable, non-combustible high-cycle battery chemistry paired with Solar PV for sustained off-grid operation without thermal runaway risk | Battery fire/swelling in high-humidity storm environments and rapid capacity loss during multi-day grid blackouts |
+| **Monocrystalline Solar PV Arrays** | High-elevation repeaters (`H01`, `H02`) above flood line | Continuous daytime energy harvesting (`kWh`) keeping backbone RF repeaters and dry-vault relays independent of municipal substations | Communication blackout when low-lying substations (`S01`–`S04`) trip or flood |
+| **Micro-Hydraulic Flood Turbines** | Low-elevation storm drains (`D01`–`D24`) | Converts rushing stormwater head and flow velocity directly into electrical power (`hydraulic_kw` / `kWh`) to run sensors and pump controllers | Node power starvation during prolonged cloudbursts when solar irradiance is near zero |
+| **Solid-State Zero-Cross Isolation Relays** | Streetlight feeders & 230V distribution lines | High-speed solid-state cutoff switches that drop submerged street lines from `230V` to `0V` in `< 15 ms` and divert freed kW to sump pumps | Fatal waterborne electrocutions and transformer overload brownouts during flash floods |
 
 ---
 
-## Core Architecture & Specialities
+## End-to-End Mechanism of Working
 
-### 1. Autonomous Edge Safety & Active Drainage (`< 15 ms` Local Loop)
-* **Automated Sump Pumping (`>= 55%` Water Level):** 12 distributed sump pumps engage locally without waiting for cloud or SCADA round-trips.
-* **0V Electrocution Cutoff (`>= 75%` Flood Surge):** Cuts 230V street lines to `0V` in `< 15 ms` and reallocates freed streetlight kW directly to active drainage pumps.
-* **Motor Stall Protection & Backup Bypass (`> 18A`):** Continuously monitors pump amperage, isolating jammed impellers and rerouting flow to backup pumps automatically.
+NeroX operates as a **closed-loop, five-stage autonomous pipeline** that transitions seamlessly from normal monitoring to off-grid survival and zero-loss data reconstruction:
 
-### 2. Three-Tier Zoned Power & 32-Node Basin Topology
-* **Dry-Zone Backup Vaults (`V-ORR`, `V-HSR`):** Positioned on high ground that never floods; host off-site RAID XOR parity shards and verified public relief shelters.
-* **High-Elevation Solar Repeaters (`H01`, `H02`):** Run on **Solar PV + LiFePO4 batteries** to maintain long-range mesh backbone links during total substation blackouts.
-* **Low-Elevation Drain Nodes (`D01`–`D24`):** Harvest **hydraulic pressure (`hydraulic_kw`)** directly from rushing floodwater to extend node runtime as storm intensity rises.
+### Stage 1: Continuous Multi-Sensor Ingestion & Local Edge Loop (`< 15 ms`)
+* **Sensors at every drain node (`D01`–`D24`):** Continuously measure water level (`%`), basin rainfall rate (`mm/hr`), hydraulic flow power (`hydraulic_kw`), sump pump motor current (`Amps`), casing polymer integrity (`%`), and seismic Peak Ground Acceleration (`PGA` in `g`).
+* **Zero-Cloud Edge Execution:** Decisions run directly on the local microcontroller + SQLite WAL / FRAM stack without waiting for cloud round-trips—guaranteeing sub-15 ms reaction even if the internet is completely severed.
 
-### 3. Self-Healing RF Mesh & Nanomaterial Polymers
-* **Dynamic Multi-Hop Rerouting:** Detects dead substations or submerged relays and instantly re-computes mesh paths via surviving neighbors, high-elevation solar nodes, and dry vaults.
-* **Nanomaterial Polymer Self-Healing:** Tracks per-node polymer repair progress (`0% -> 100%`) after seismic shock or debris impact, eliminating single-storm hardware attrition.
+### Stage 2: Threshold-Triggered Electrical Safety & Active Drainage
+* **At `>= 55%` Drain Water Level (Auto-Pump Mode):** Nearby sump pumps automatically engage to evacuate stormwater before street-level overflow occurs.
+* **At `>= 75%` Flood Surge (`0V` Electrocution Cutoff):** Solid-state relays sever 230V street power lines to `0V` in `< 15 ms`, eliminating electrocution hazards in standing water while redirecting freed streetlight power (`kW`) to boost drainage pumping.
+* **At `> 18A` Motor Current (Stall & Jam Bypass):** If debris jams a pump impeller and current spikes past `18A`, the controller isolates the stalled motor and automatically transfers drainage duty to its paired backup partner pump.
 
-### 4. Four-Layer Zero-Data-Loss Telemetry Reconstruction
-Even if all 32 surface nodes are wiped out simultaneously, NeroX guarantees zero telemetry gaps:
-1. **Local SQLite WAL + Underground RCC FRAM:** Heat-resistant, reinforced-concrete-armored underground **FRAM** operates at near-zero power as the last surviving node retaining storm logs.
-2. **Dry-Vault XOR RAID Math (2–5 km Away):** High-ground vaults solve XOR parity shards to mathematically rebuild missing packets from dead drain nodes.
-3. **BMTC Bus Data Mule & Drone FRAM Scan:** Passing transit buses sweep trapped blackout bundles while post-storm drones wirelessly read underground RCC FRAM chips.
-4. **Physics Interpolation & SHA-256 Cloud Verification:** Fills any crushed intervals and reconciles all four layers into the City Cloud with a verified zero-gap SHA-256 audit trail.
+### Stage 3: Zoned Power Failover & Self-Healing RF Mesh Routing
+* **Three-Tier Power Survival:** When municipal substations fail, **High-Elevation Solar Nodes (`H01`, `H02`)** run on Solar PV + LiFePO4 reserves, **Low-Elevation Drains (`D01`–`D24`)** harvest **hydraulic pressure** from the floodwater itself, and **Dry-Zone Vaults (`V-ORR`, `V-HSR`)** stay online on high ground.
+* **Dynamic Multi-Hop Mesh Rerouting:** When a substation (e.g., `S02`) or cluster of drains goes offline, surviving nodes dynamically discover alternate RF paths via neighboring drains and high-elevation solar repeaters—routing packets out to the dry vaults.
+* **Autonomous Polymer Self-Healing:** If seismic shaking (`M5.4`) or debris cracks a node enclosure, nanomaterial polymers initiate autonomous trace and seal repair (`Recovering -> Recovered`) tracked live on the Command Center timer.
 
-### 5. Interactive Disaster Lab & NeroX AI Co-Pilot
-* **6 One-Click Disaster Injectors:**
-  1. *Cut Power & Internet* (Solar + Hydraulic + Mesh failover)
-  2. *Heavy Flood Surge (75%)* (`0V` wire cutoff + auto-pumps + citizen alert)
-  3. *Jam a Water Pump* (`> 18A` stall detection + backup partner switch)
-  4. *Kill Substation `S02` + 6 Drains* (Mesh reroute + Polymer heal + XOR rebuild)
-  5. *Wipe Out ALL Nodes* (Underground RCC FRAM last-node survival)
-  6. *Earthquake (M5.4)* (Seismic PGA spike + alert dispatch + Polymer auto-heal)
-* **Legacy Benchmark Comparison:** Includes a built-in *"Compare Old System: Naive 70% Relays (Transformer Brownout)"* mode to contrast NeroX against conventional automation.
-* **NeroX AI Co-Pilot:** Provides **Cascade Forecasts**, **Ops vs. Citizen Dual-Lens** briefings, **FRAM / XOR / SHA-256 Forensic Trails**, and **Red-Team Single-Point-of-Failure Audits**.
+### Stage 4: Four-Layer Zero-Data-Loss Telemetry Survival & Reconstruction
+Even during a **total basin wipeout** where all 32 surface nodes lose power and connectivity, zero data is lost:
+1. **Last-Node Underground Survival:** Underground RCC-armored **heat-resistant FRAM** continues logging critical local telemetry with near-zero power draw.
+2. **Dry-Vault XOR RAID Math (2–5 km Away):** Parity shards transmitted prior to failure are mathematically solved at high-ground vaults (`V-ORR`, `V-HSR`) to rebuild missing data from dead nodes.
+3. **BMTC Bus Data Mule & Drone FRAM Scan:** Passing transit buses sweep trapped local blackout bundles, while post-storm drones perform wireless low-power reads of underground RCC FRAM chips.
+4. **Physics Interpolation & SHA-256 Cloud Reconciliation:** Any crushed micro-intervals are filled via hydraulic physics models, and all four recovery layers merge into the City Cloud with a **verified zero-gap SHA-256 cryptographic check**.
 
-### 6. Dual-Role Portals (City Ops + Public Watch)
-* **Administrator Command Center:** Live interactive 32-node ward topology map, node telemetry inspector, live GPS field map, rolling 24-tick basin charts, per-node recovery stage timer, and ward-targeted alert broadcaster (`ADVISORY`, `HIGH WARNING`, `CRITICAL EMERGENCY`).
-* **NeroX Public Watch (Citizen Portal):** Real-time basin rainfall (`mm/hr`), peak drain water level (`%`), continuous seismic sensor (`PGA`), ward-specific safety advisories, open dry-zone shelter routing, and verified emergency bulletins.
+### Stage 5: Dual-Lens Command & Citizen Alert Dispatch
+* **City Ops Command Center:** Operators inspect the 32-node live topology, inject simulated disasters, track per-node recovery times, run **NeroX AI Co-Pilot** forensic/red-team audits, and broadcast ward-level alerts.
+* **NeroX Public Watch (Citizen Portal):** Citizens receive verified `ADVISORY`, `HIGH WARNING`, and `CRITICAL EMERGENCY` bulletins, live rainfall/water/PGA metrics, and turn-by-turn guidance to high-ground dry shelters (`V-ORR` & `V-HSR`) that never flood.
+
+---
+
+## Why NeroX Beats Legacy Smart-City Grids
+
+| Failure Scenario | Legacy Smart-City Telemetry | NeroX Autonomous City Brain |
+| :--- | :--- | :--- |
+| **Submerged Street Power Lines** | Stay live at 230V during cloud/SCADA outages, causing fatal electrocutions | **`< 15 ms` local edge cutoff to `0V`** at `>= 75%` water; freed streetlight power feeds pumps |
+| **Grid & Cellular Blackout** | Sensors and relays go offline; pumps stall without remote commands | **Solar PV + Hydraulic Flood Turbines + Self-Healing RF Mesh** operate fully off-grid |
+| **Sump Pump Motor Jam** | Pump burns out or stalls silently, flooding the ward | **Real-time current sensing (`> 18A`)** auto-shifts drainage load to a paired backup pump |
+| **Physical / Seismic Casing Damage** | Water ingress destroys PCB traces; requires manual hardware replacement | **Nanomaterial self-healing polymers** autonomously seal micro-fractures and restore traces |
+| **Catastrophic Node Wipeout** | Blackout telemetry is permanently lost | **Underground RCC FRAM + Dry-Vault XOR RAID + Bus Mule + Drone Scan** rebuilds 100% of logs |
 
 ---
 
@@ -77,12 +89,14 @@ Even if all 32 surface nodes are wiped out simultaneously, NeroX guarantees zero
 
 | Role | Access Scope | Demo Credentials |
 | :--- | :--- | :--- |
-| **Administrator (City Ops)** | Full command center, disaster injection, pump & mesh telemetry, recovery tracker, alert dispatch & AI Co-Pilot | `admin` / `nerox2026` *(or 1-click cards: `ridhima`, `pritika`, `raghvi`)* |
+| **Administrator (City Ops)** | Full 32-node topology map, disaster injection, pump & mesh telemetry, recovery stage timer, alert dispatch & AI Co-Pilot | `admin` / `nerox2026` *(or 1-click cards: `ridhima`, `pritika`, `raghvi`)* |
 | **Citizen / Public Watch** | Live flood & earthquake alerts, ward safety levels, dry-zone shelters & official news feed | `citizen` / `floodwatch2026` |
 
 ---
 
 ## Quick Start (Local Development)
+
+If you prefer running locally instead of using the [live Render deployment](https://nerox-city-brain-qt2l.onrender.com/):
 
 ```bash
 pip install -r requirements.txt
