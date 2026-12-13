@@ -2,9 +2,14 @@
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/RaghviK-08/NeroX)
 
-| 🟦 Live Demo | 🟪 Materials | 🟩 How It Works | 🟧 Benchmark | 🔑 Logins | 💻 Local Setup |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| **[01 • Open Links](#-01--direct-live-render-links-for-judges--users)** | **[02 • Hardware](#-02--special-materials--engineered-hardware-stack)** | **[03 • Mechanism](#-03--end-to-end-mechanism-of-working)** | **[04 • Vs Legacy](#-04--why-nerox-beats-legacy-smart-city-grids)** | **[05 • Portals](#-05--portal-roles--demo-credentials)** | **[06 • Quick Start](#-06--quick-start--test-suite-local)** |
+<p align="left">
+  <a href="#-01--direct-live-render-links-for-judges--users"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='138' height='34' rx='6'><rect width='138' height='34' rx='6' fill='%230288D1'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Segoe UI,Arial,sans-serif' font-size='12' font-weight='bold'>01 • LIVE LINKS</text></svg>" alt="01 Live Links"/></a>
+  <a href="#-02--special-materials--engineered-hardware-stack"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='138' height='34' rx='6'><rect width='138' height='34' rx='6' fill='%237B1FA2'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Segoe UI,Arial,sans-serif' font-size='12' font-weight='bold'>02 • MATERIALS</text></svg>" alt="02 Materials"/></a>
+  <a href="#-03--end-to-end-mechanism-of-working"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='146' height='34' rx='6'><rect width='146' height='34' rx='6' fill='%2300897B'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Segoe UI,Arial,sans-serif' font-size='12' font-weight='bold'>03 • HOW IT WORKS</text></svg>" alt="03 How It Works"/></a>
+  <a href="#-04--why-nerox-beats-legacy-smart-city-grids"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='138' height='34' rx='6'><rect width='138' height='34' rx='6' fill='%23EF6C00'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Segoe UI,Arial,sans-serif' font-size='12' font-weight='bold'>04 • VS LEGACY</text></svg>" alt="04 Vs Legacy"/></a>
+  <a href="#-05--portal-roles--demo-credentials"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='132' height='34' rx='6'><rect width='132' height='34' rx='6' fill='%23283593'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Segoe UI,Arial,sans-serif' font-size='12' font-weight='bold'>05 • LOGINS</text></svg>" alt="05 Logins"/></a>
+  <a href="#-06--quick-start--test-suite-local"><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='142' height='34' rx='6'><rect width='142' height='34' rx='6' fill='%23C62828'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Segoe UI,Arial,sans-serif' font-size='12' font-weight='bold'>06 • LOCAL SETUP</text></svg>" alt="06 Local Setup"/></a>
+</p>
 
 > [!TIP]
 > **🚀 Launch Live Web App Directly:** **[https://nerox-city-brain-qt2l.onrender.com/](https://nerox-city-brain-qt2l.onrender.com/)** — No installation required. Open directly in your browser to test the full Command Center and Citizen Watch portals.
